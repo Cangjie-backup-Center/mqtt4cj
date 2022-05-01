@@ -1,19 +1,26 @@
 package mqtt
 
-from std import net.*
+from std import socket.*
 from std import collection.*
+
 
 class MsgType
 {
-    static let CONNECT:UInt8 = 0x10;
-    static let SUBSCRIBE:UInt8 = 0x82;
-    static let UNSUBSCRIBE:UInt8 = 0xA2;
-    static let PUBLISH:UInt8 = 0x30;
+    static let CONNECT:UInt8 = 0x10
+    static let CONNACK:UInt8 = 0x20
+    static let SUBSCRIBE:UInt8 = 0x82
+    static let SUBACK:UInt8 = 0x90
+    static let UNSUBSCRIBE:UInt8 = 0xA2
+    static let UNSUBACK:UInt8 = 0xB0
+    static let PUBLISH:UInt8 = 0x30
+    static let PUBACK:UInt8 = 0x40
+    static let MSGACK_QOS0:UInt8 = 0x30
+    static let MSGACK_QOS1:UInt8 = 0x32
 }
 
 public class MsgVersion
 {
-    static let MQTT3_1:UInt8 = 0x04;
+    static let MQTT3_1:UInt8 = 0x04
 }
 
 public class MsgData
@@ -30,25 +37,30 @@ public class MsgData
 
 public class MQTT
 {
-    var s:Socket;
-    var client_id:String;
-    var protocol:UInt8;
-    var password:String;
-    var username:String;
+    var s:Socket
+    var client_id:String
+    var protocol:UInt8
+    var password:String
+    var username:String
+    var mid:Int64
+    var IsConnect:Bool
 
-    public var on_connect: (Int64) -> Unit = {a => print("connect: ${a}") };
-    public var on_subscribe: (Int64,Int64) -> Unit = {a,b => print("subscribe: ${a}, id: ${b}") };
-    public var on_unsubscribe: (Int64) -> Unit = {a => print("unsubscribe: id: ${a}") };
-    public var on_publish: (Int64) -> Unit = {a => print("unsubscribe: id: ${a}") };
-    public var on_message:(MsgData) -> Unit = {a => print("topic: ${a.topic} msg: ${a.playload}") };
+    public var on_connect: (Int64) -> Unit = {rc => print("connect: ${rc}") };
+    public var on_disconnect: (Int64) -> Unit = {rc => print("connect: ${rc}") };
+    public var on_subscribe: (Int64, Int64) -> Unit = {mid, granted_qos => print("subscribe: ${granted_qos}, id: ${mid}") };
+    public var on_unsubscribe: (Int64, Int64) -> Unit = {mid, granted_qos => print("unsubscribe: id: ${mid}") };
+    public var on_publish: (Int64) -> Unit = {mid => print("publish: id: ${mid}") };
+    public var on_message:(MsgData) -> Unit = {msg => print("topic: ${msg.topic} msg: ${msg.playload}") };
 
     public init(ip:String, port:UInt16, client_id:String, protocol!:UInt8=MsgVersion.MQTT3_1)
     {
         s=Socket(SocketNet.TCP, ip, port);
+        IsConnect = true
         this.client_id = client_id;
         this.protocol = protocol;
         this.password = "";
         this.username = "";
+        this.mid = 0;
     }
 
     public func username_pw_set(username: String, password! : String = "")
@@ -61,17 +73,17 @@ public class MQTT
     {
         s.connect()
 
-        var buf=Buffer<UInt8>(1024);
+        var buf=ArrayList<UInt8>();
 
         //MQTT
         let mqtt:Array<UInt8> = [0x00, 0x04, 0x4D, 0x51, 0x54, 0x54];
         for(i in mqtt)
         {
-            buf.add(i)
+            buf.append(i)
         }
 
         //version
-        buf.add(protocol);
+        buf.append(protocol);
         
         //Connect Flags
         var connect_flag:UInt8 = 0x02;
@@ -90,12 +102,13 @@ public class MQTT
         buf.add(UInt8(keepalive & 0xFF));
 
         //client_id
-        var client_id_len = client_id.size();
+        var clientIdByte = client_id.toUtf8Array()
+        var client_id_len = clientIdByte.size();
         buf.add(UInt8(client_id_len >> 8));
         buf.add(UInt8(client_id_len & 0xFF));
-        for(i in client_id)
+        for(i in clientIdByte)
         {
-            buf.add(UInt8(ord(i)));
+            buf.add(UInt8(i));
         }
 
         //username
@@ -161,17 +174,21 @@ public class MQTT
 
         //send
         var res = s.write(buffer_write);
-        var buffer_out = Array<UInt8>(4, item: 0)
-        res = s.read(buffer_out);
 
-        on_connect(Int64(buffer_out[3]));
+
+        // var buffer_out = Array<UInt8>(4, item: 0)
+        // res = s.read(buffer_out);
+
+        // on_connect(Int64(buffer_out[3]));
     }
 
     public func disconnect()
     {
         let buffer_write:Array<UInt8> = [0xE0, 0x00];
         var res = s.write(buffer_write);
+        IsConnect = false
         s.close();
+        on_disconnect(0);
     }
 
     public func subscribe(topic:String, qos! :Int64 = 0)
@@ -179,16 +196,18 @@ public class MQTT
         var buf = Buffer<UInt8>(1024);
 
         //id
-        buf.add(0x00);
-        buf.add(0x0A);
+        buf.add(UInt8(mid >> 8));
+        buf.add(UInt8(mid & 0xFF));
+        mid++;
 
         //topic
-        var topic_len = topic.size();
+        var topicByte = topic.toUtf8Array();
+        var topic_len = topicByte.size();
         buf.add(UInt8(topic_len >> 8));
         buf.add(UInt8(topic_len & 0xFF));
-        for(i in topic)
+        for(i in topicByte)
         {
-            buf.add(UInt8(ord(i)));
+            buf.add(UInt8(i));
         }
 
         //QOS
@@ -231,9 +250,11 @@ public class MQTT
 
         //send
         var res = s.write(buffer_write);
-        var buffer_out = Array<UInt8>(5, item: 0)
-        res = s.read(buffer_out);
-        on_subscribe(Int64(buffer_out[4]), (Int64(buffer_out[2])<<8) + Int64(buffer_out[3]));
+
+
+        // var buffer_out = Array<UInt8>(5, item: 0)
+        // res = s.read(buffer_out);
+        // on_subscribe(Int64(buffer_out[4]), (Int64(buffer_out[2])<<8) + Int64(buffer_out[3]));
     }
 
     public func unsubscribe(topic: String)
@@ -241,16 +262,19 @@ public class MQTT
         var buf = Buffer<UInt8>(1024);
 
         //id
-        buf.add(0x00);
-        buf.add(0x0A);
+        buf.add(UInt8(mid >> 8));
+        buf.add(UInt8(mid & 0xFF));
+        mid++;
 
         //topic
-        var topic_len = topic.size();
+        var topicByte = topic.toUtf8Array();
+
+        var topic_len = topicByte.size();
         buf.add(UInt8(topic_len >> 8));
         buf.add(UInt8(topic_len & 0xFF));
-        for(i in topic)
+        for(i in topicByte)
         {
-            buf.add(UInt8(ord(i)));
+            buf.add(UInt8(i));
         }
 
         //data length
@@ -289,35 +313,44 @@ public class MQTT
 
         //send
         var res = s.write(buffer_write);
-        var buffer_out = Array<UInt8>(4, item: 0)
-        res = s.read(buffer_out);
-        on_unsubscribe((Int64(buffer_out[2])<<8) + Int64(buffer_out[3]));
+
+        
+        // var buffer_out = Array<UInt8>(4, item: 0)
+        // res = s.read(buffer_out);
+        // on_unsubscribe((Int64(buffer_out[2])<<8) + Int64(buffer_out[3]));
 
     }
 
     public func publish(topic: String, playload!: String = "",qos!: Int64 = 0)
     {
+        //println(playload)
         var buf = Buffer<UInt8>(1024);
 
+        var topicByte = topic.toUtf8Array();
+
         //topic
-        var topic_len = topic.size();
+        var topic_len = topicByte.size();
         buf.add(UInt8(topic_len >> 8));
         buf.add(UInt8(topic_len & 0xFF));
-        for(i in topic)
+        for(i in topicByte)
         {
-            buf.add(UInt8(ord(i)));
+            buf.add(UInt8(i));
         }
 
-        //playload qos==0时不用len
+        var playloadByte = playload.toUtf8Array();
+
+        //id qos==0时不用id
         if(qos!=0)
         {
-            var playload_len = playload.size();
-            buf.add(UInt8(playload_len >> 8));
-            buf.add(UInt8(playload_len & 0xFF));
+            buf.add(UInt8(mid >> 8));
+            buf.add(UInt8(mid & 0xFF));
+            mid++;
         }
-        for(i in playload)
+
+        //playload
+        for(i in playloadByte)
         {
-            buf.add(UInt8(ord(i)));
+            buf.add(UInt8(i));
         }
 
         //data length
@@ -360,60 +393,100 @@ public class MQTT
 
         //send
         var res = s.write(buffer_write);
-        var buffer_out = Array<UInt8>(4, item: 0)
-        res = s.read(buffer_out);
-        on_publish((Int64(buffer_out[2])<<8) + Int64(buffer_out[3]));
+
+        if(qos==0)
+        {
+            on_publish(mid);
+            mid++;
+        }
+
+        // var buffer_out = Array<UInt8>(4, item: 0)
+        // res = s.read(buffer_out);
+        // on_publish((Int64(buffer_out[2])<<8) + Int64(buffer_out[3]));
+    }
+
+    public func loop_start()
+    {
+        spawn { =>
+            loop_forever();
+        }
     }
 
     public func loop_forever()
     {
+        var buffer_out = Array<UInt8>(1024, item: 0)
+
         while(true)
         {
-            var buffer_out = Array<UInt8>(1024, item: 0)
-
             var res = s.read(buffer_out);
 
-            if(buffer_out[0]==0x30)
+            if (!IsConnect)
             {
-                var l = 0;
-                var len = 0;
-                do
+                break;
+            }
+
+            var msgtype = buffer_out[0]
+
+            var l = 1;
+            var len = 0;
+            do
+            {
+                if(buffer_out[l]>127) 
                 {
-                    l++;
-                    if(buffer_out[l]>127) 
-                    {
-                        len +=(Int64(buffer_out[l])-128) << 7*(l-1);
-                    }
-                    else
-                    {
-                        len +=Int64(buffer_out[l]) << 7*(l-1);
-                    }
-                } while(buffer_out[l] > 127);
-                
-                l++;
+                    len +=(Int64(buffer_out[l])-128) << 7*(l-1);
+                }
+                else
+                {
+                    len +=Int64(buffer_out[l]) << 7*(l-1);
+                }
+                l++
+            } while(buffer_out[l-1] > 127);
+
+        
+            if(msgtype==MsgType.CONNACK)
+            {
+                on_connect(Int64(buffer_out[l]));
+            }
+            else if(msgtype==MsgType.SUBACK)
+            {
+                on_subscribe((Int64(buffer_out[2])<<8) + Int64(buffer_out[3]), Int64(buffer_out[4]));
+            }
+            else if(msgtype==MsgType.UNSUBACK)
+            {
+                on_unsubscribe((Int64(buffer_out[2])<<8) + Int64(buffer_out[3]),Int64(buffer_out[4]));
+            }
+            else if(msgtype==MsgType.PUBACK)
+            {
+                on_publish((Int64(buffer_out[2])<<8) + Int64(buffer_out[3]));
+            }
+            else if(msgtype==MsgType.MSGACK_QOS0||msgtype==MsgType.MSGACK_QOS1)
+            {
+                //println(msgtype);
                 var head_len = l;
                 var playload:String=""
                 var topic:String = "";
                 var topic_len = (Int64(buffer_out[l]) << 8) + Int64(buffer_out[l+1]);
                 l+=2;
-                
-                for(i in 0..topic_len)
+
+                topic = String.fromUtf8(buffer_out,start: l,length: topic_len)
+
+                l+=topic_len
+
+                if(msgtype==MsgType.MSGACK_QOS0)
                 {
-                    var c = chr(UInt32(buffer_out[l]))
-                    topic += c;
-                    l++;
+                    playload = String.fromUtf8(buffer_out,start: l,length: len-l+head_len)
+                }
+                else if(msgtype==MsgType.MSGACK_QOS1)
+                {
+                    var content_len = (Int64(buffer_out[l]) << 8) + Int64(buffer_out[l+1])
+                    l+=2
+                    
+                    playload = String.fromUtf8(buffer_out,start: l,length: len-l+head_len)
                 }
 
-                while(l<len+head_len)
-                {
-                    var c = chr(UInt32(buffer_out[l]))
-                    playload += c;
-                    l++;
-                }
                 var msg = MsgData(topic,playload);
 
                 on_message(msg);
-                
             }
 
         }
