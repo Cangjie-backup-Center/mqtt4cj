@@ -12,10 +12,14 @@ class MsgType
     static let SUBACK:UInt8 = 0x90
     static let UNSUBSCRIBE:UInt8 = 0xA2
     static let UNSUBACK:UInt8 = 0xB0
-    static let PUBLISH:UInt8 = 0x30
     static let PUBACK:UInt8 = 0x40
-    static let MSGACK_QOS0:UInt8 = 0x30
-    static let MSGACK_QOS1:UInt8 = 0x32
+    static let PUBLISH:UInt8 = 0x3
+    static let PUBLISH_QOS0:UInt8 = 0x30
+    static let PUBLISH_QOS1:UInt8 = 0x32
+    static let PUBLISH_QOS2:UInt8 = 0x34
+    static let PUBREC:UInt8 = 0x50
+    static let PUBREL:UInt8 = 0x62
+    static let PUBCOMP:UInt8 = 0x70
 }
 
 public class MsgVersion
@@ -44,13 +48,17 @@ public class MQTT
     var username:String
     var mid:Int64
     var IsConnect:Bool
+    var willTopic:String
+    var willPlayload:String
+    var willQos:Int64
+    var willRetain:Bool
 
-    public var on_connect: (Int64) -> Unit = {rc => print("connect: ${rc}") };
-    public var on_disconnect: (Int64) -> Unit = {rc => print("connect: ${rc}") };
-    public var on_subscribe: (Int64, Int64) -> Unit = {mid, granted_qos => print("subscribe: ${granted_qos}, id: ${mid}") };
-    public var on_unsubscribe: (Int64, Int64) -> Unit = {mid, granted_qos => print("unsubscribe: id: ${mid}") };
-    public var on_publish: (Int64) -> Unit = {mid => print("publish: id: ${mid}") };
-    public var on_message:(MsgData) -> Unit = {msg => print("topic: ${msg.topic} msg: ${msg.playload}") };
+    public var on_connect: (Int64) -> Unit = {rc => println("connect: ${rc}") };
+    public var on_disconnect: (Int64) -> Unit = {rc => println("disconnect: ${rc}") };
+    public var on_subscribe: (Int64, Int64) -> Unit = {mid, granted_qos => println("subscribe: ${granted_qos}, id: ${mid}") };
+    public var on_unsubscribe: (Int64, Int64) -> Unit = {mid, granted_qos => println("unsubscribe: id: ${mid}") };
+    public var on_publish: (Int64) -> Unit = {mid => println("publish: id: ${mid}") };
+    public var on_message:(MsgData) -> Unit = {msg => println("topic: ${msg.topic} msg: ${msg.playload}") };
 
     public init(ip:String, port:UInt16, client_id:String, protocol!:UInt8=MsgVersion.MQTT3_1)
     {
@@ -60,7 +68,19 @@ public class MQTT
         this.protocol = protocol;
         this.password = "";
         this.username = "";
+        willTopic = ""
+        willPlayload = ""
+        willQos = 0
+        willRetain = false
         this.mid = 0;
+    }
+
+    public func will_set(topic: String, playload! : String = "", qos! : Int64 = 0, retain! :Bool = false)
+    {
+        willTopic = topic
+        willPlayload = playload
+        willQos = qos
+        willRetain = retain
     }
 
     public func username_pw_set(username: String, password! : String = "")
@@ -95,6 +115,22 @@ public class MQTT
         {
             connect_flag |= 0x40;
         }
+        if(willTopic.size() > 0)
+        {
+            connect_flag |= 0x04
+            if(willRetain)
+            {
+                connect_flag |= 0x20
+            }
+            if(willQos==1)
+            {
+                connect_flag |= 0x08
+            }
+            else if(willQos == 2)
+            {
+                connect_flag |= 0x10
+            }
+        }
         buf.add(connect_flag);
         
         //keepalive
@@ -111,6 +147,29 @@ public class MQTT
             buf.add(UInt8(i));
         }
 
+        //will msg
+        if(willTopic.size() > 0)
+        {
+            //topic
+            var topicByte = willTopic.toUtf8Array();
+            var topic_len = topicByte.size();
+            buf.add(UInt8(topic_len >> 8));
+            buf.add(UInt8(topic_len & 0xFF));
+            for(i in topicByte)
+            {
+                buf.add(UInt8(i));
+            }
+
+            //topic
+            var playloadByte = willPlayload.toUtf8Array();
+            var playload_len = playloadByte.size();
+            buf.add(UInt8(playload_len >> 8));
+            buf.add(UInt8(playload_len & 0xFF));
+            for(i in playloadByte)
+            {
+                buf.add(UInt8(i));
+            }
+        }
         //username
         if(username.size() > 0)
         {
@@ -173,6 +232,7 @@ public class MQTT
         // }
 
         //send
+        //println(buffer_write)
         var res = s.write(buffer_write);
 
 
@@ -321,9 +381,10 @@ public class MQTT
 
     }
 
-    public func publish(topic: String, playload!: String = "",qos!: Int64 = 0)
+    public func publish(topic: String, playload!: String = "", qos!: Int64 = 0, retain!: Bool = false)
     {
         //println(playload)
+        
         var buf = Buffer<UInt8>(1024);
 
         var topicByte = topic.toUtf8Array();
@@ -344,6 +405,7 @@ public class MQTT
         {
             buf.add(UInt8(mid >> 8));
             buf.add(UInt8(mid & 0xFF));
+            
             mid++;
         }
 
@@ -369,12 +431,24 @@ public class MQTT
         //buffer_write
         var buffer_write = Array<UInt8>(buf.size() + p + 2, item: 0);
 
-        buffer_write[0] = MsgType.PUBLISH;
-        if(qos==1)
+        if(qos==0)
         {
-            buffer_write[0] += 2;
+            buffer_write[0] = MsgType.PUBLISH_QOS0;
+        }
+        else if(qos==1)
+        {
+            buffer_write[0] = MsgType.PUBLISH_QOS1;
+        }
+        else if(qos==2)
+        {
+            buffer_write[0] = MsgType.PUBLISH_QOS2;
         }
 
+        if(retain)
+        {
+            buffer_write[0] += 1
+        }
+        
         var l = 1;
         
         var p1 = 0;
@@ -392,6 +466,8 @@ public class MQTT
         }
 
         //send
+        
+        
         var res = s.write(buffer_write);
 
         if(qos==0)
@@ -405,6 +481,46 @@ public class MQTT
         // on_publish((Int64(buffer_out[2])<<8) + Int64(buffer_out[3]));
     }
 
+    public func publishRelease(MSB:UInt8, LSB:UInt8)
+    {
+        var buffer_write = Array<UInt8>(4, item: 0);
+        buffer_write[0] = MsgType.PUBREL
+        buffer_write[1] = 2
+        buffer_write[2] = MSB
+        buffer_write[3] = LSB
+        var res = s.write(buffer_write);
+    }
+
+    public func publishBack(MSB:UInt8, LSB:UInt8)
+    {
+        var buffer_write = Array<UInt8>(4, item: 0);
+        buffer_write[0] = MsgType.PUBACK
+        buffer_write[1] = 2
+        buffer_write[2] = MSB
+        buffer_write[3] = LSB
+        var res = s.write(buffer_write);
+    }
+
+    public func publishReceive(MSB:UInt8, LSB:UInt8)
+    {
+        var buffer_write = Array<UInt8>(4, item: 0);
+        buffer_write[0] = MsgType.PUBREC
+        buffer_write[1] = 2
+        buffer_write[2] = MSB
+        buffer_write[3] = LSB
+        var res = s.write(buffer_write);
+    }
+
+    public func publishComplete(MSB:UInt8, LSB:UInt8)
+    {
+        var buffer_write = Array<UInt8>(4, item: 0);
+        buffer_write[0] = MsgType.PUBCOMP
+        buffer_write[1] = 2
+        buffer_write[2] = MSB
+        buffer_write[3] = LSB
+        var res = s.write(buffer_write);
+    }
+
     public func loop_start()
     {
         spawn { =>
@@ -414,55 +530,72 @@ public class MQTT
 
     public func loop_forever()
     {
-        var buffer_out = Array<UInt8>(1024, item: 0)
+        var ControlType =  Array<UInt8>(1, item: 0)
 
         while(true)
         {
-            var res = s.read(buffer_out);
+            var res = s.read(ControlType);
+            var msgtype = ControlType[0]
+            
+            // if (!IsConnect)
+            // {
+            //     break;
+            // }
 
-            if (!IsConnect)
-            {
-                break;
-            }
+            var l = 0;
 
-            var msgtype = buffer_out[0]
-
-            var l = 1;
+            //Remaining Length
             var len = 0;
+            var PacketLen =  Array<UInt8>(1, item: 0)
             do
             {
-                if(buffer_out[l]>127) 
+                res = s.read(PacketLen);
+                if(PacketLen[0]>127) 
                 {
-                    len +=(Int64(buffer_out[l])-128) << 7*(l-1);
+                    len +=(Int64(PacketLen[0])-128) << 7*l;
                 }
                 else
                 {
-                    len +=Int64(buffer_out[l]) << 7*(l-1);
+                    len +=Int64(PacketLen[0]) << 7*l;
                 }
                 l++
-            } while(buffer_out[l-1] > 127);
+            } while(PacketLen[0] > 127);
 
-        
+            l=0
+
+            //read Remaining Content
+            var buffer_out = Array<UInt8>(len, item: 0)
+            res = s.read(buffer_out)
+
             if(msgtype==MsgType.CONNACK)
             {
-                on_connect(Int64(buffer_out[l]));
+                on_connect(Int64(buffer_out[0]));
             }
             else if(msgtype==MsgType.SUBACK)
             {
-                on_subscribe((Int64(buffer_out[2])<<8) + Int64(buffer_out[3]), Int64(buffer_out[4]));
+                on_subscribe((Int64(buffer_out[0])<<8) + Int64(buffer_out[1]), Int64(buffer_out[2]));
             }
             else if(msgtype==MsgType.UNSUBACK)
             {
-                on_unsubscribe((Int64(buffer_out[2])<<8) + Int64(buffer_out[3]),Int64(buffer_out[4]));
+                on_unsubscribe((Int64(buffer_out[0])<<8) + Int64(buffer_out[1]),Int64(buffer_out[2]));
             }
             else if(msgtype==MsgType.PUBACK)
             {
-                on_publish((Int64(buffer_out[2])<<8) + Int64(buffer_out[3]));
+                on_publish((Int64(buffer_out[0])<<8) + Int64(buffer_out[1]));
             }
-            else if(msgtype==MsgType.MSGACK_QOS0||msgtype==MsgType.MSGACK_QOS1)
+            else if(msgtype==MsgType.PUBREC)
+            {
+                //send PUBREL
+                publishRelease(buffer_out[0], buffer_out[1])
+            }
+            else if(msgtype==MsgType.PUBCOMP)
+            {
+                var id = (Int64(buffer_out[0])<<8) + Int64(buffer_out[1])
+                on_publish(id);
+            }
+            else if((msgtype>>4) == 3)
             {
                 //println(msgtype);
-                var head_len = l;
                 var playload:String=""
                 var topic:String = "";
                 var topic_len = (Int64(buffer_out[l]) << 8) + Int64(buffer_out[l+1]);
@@ -472,23 +605,29 @@ public class MQTT
 
                 l+=topic_len
 
-                if(msgtype==MsgType.MSGACK_QOS0)
+                if(msgtype==MsgType.PUBLISH_QOS1)
                 {
-                    playload = String.fromUtf8(buffer_out,start: l,length: len-l+head_len)
-                }
-                else if(msgtype==MsgType.MSGACK_QOS1)
-                {
-                    var content_len = (Int64(buffer_out[l]) << 8) + Int64(buffer_out[l+1])
+                    publishBack(buffer_out[l], buffer_out[l+1])
                     l+=2
-                    
-                    playload = String.fromUtf8(buffer_out,start: l,length: len-l+head_len)
                 }
-
+                else if(msgtype==MsgType.PUBLISH_QOS2)
+                {
+                    publishReceive(buffer_out[l], buffer_out[l+1])
+                    l+=2
+                }
+                playload = String.fromUtf8(buffer_out,start: l,length: len-l)
                 var msg = MsgData(topic,playload);
 
                 on_message(msg);
             }
-
+            else if(msgtype==MsgType.PUBREL)
+            {
+                publishComplete(buffer_out[0], buffer_out[1])
+            }
+            else
+            {
+                println(buffer_out)
+            }
         }
     }
 }

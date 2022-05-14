@@ -33,7 +33,7 @@ func on_message(a:MsgData)
 main()
 {
     
-    var mqtt=MQTT("121.40.120.131", 1883,"哈哈哈");
+    var mqtt=MQTT("121.40.120.131", 1883,"RAY");
     mqtt.on_connect = on_connect;
     mqtt.on_subscribe = on_subscribe;
     mqtt.on_unsubscribe = on_unsubscribe;
@@ -41,18 +41,19 @@ main()
     mqtt.on_message = on_message;
     
     //mqtt.username_pw_set("RAY",password:"RAYRAY");
+    mqtt.will_set("test1",playload:"晚上好",qos:1,retain:true)
     mqtt.connect(100)
-    mqtt.subscribe("你好2", qos:1);
+    mqtt.subscribe("test3", qos:1);
     mqtt.loop_start()
     
     // sleep(30000 * 1000 * 1000);
-    for(i in 1..10)
-    {
-        mqtt.publish("你好",playload:"hello ${i}",qos:1);
-        sleep(5000 * 1000 * 1000);
-    }
-    //mqtt.loop_forever();
+    // for(i in 1..10)
+    // {
+    //     mqtt.publish("test1",playload:"hello ${i}",qos:2, retain:true);
+    //     sleep(5000 * 1000 * 1000);
+    // }
+   // mqtt.loop_forever();
     //mqtt.unsubscribe("mqtt11");
-    sleep(10000 * 1000 * 1000);
+    sleep(20000 * 1000 * 1000);
     mqtt.disconnect();
 }
