@@ -4,8 +4,8 @@
       "organization": "cangjie",
       "name": "mqtt",
       "path": "./",
-      "packagePath": "./src/packet",
-      "packageName": "mqtt/packet",
+      "packagePath": "./src/mqtt/packet",
+      "packageName": "mqtt/mqtt.packet",
       "version": "1.0.0",
       "hash": "-2010748130210546300",
       "output_type": "static",
@@ -25,7 +25,7 @@
       "output_type": "static",
       "command_option": "",
       "requires": [
-        "mqtt/packet"
+        "mqtt/mqtt.packet"
       ],
       "package_requires": {},
       "foreign_requires": {}
@@ -41,7 +41,8 @@
       "output_type": "executable",
       "command_option": "",
       "requires": [
-        "mqtt/mqtt"
+        "mqtt/mqtt",
+        "mqtt/mqtt.packet"
       ],
       "package_requires": {},
       "foreign_requires": {}

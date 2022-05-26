@@ -1,8 +1,8 @@
-package packet
+package mqtt.packet
 
 from std import collection.*
 
-public class MqttConnect <: MqttMessage {
+public class MqttConnect <: MqttPacket {
     // let mqttVersion: UInt8 = 5
     var clientId: String = ""
     var userName: String = ""

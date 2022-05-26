@@ -1,4 +1,4 @@
-package packet
+package mqtt.packet
 
 from std import unittest.*
 from std import unittest.testmacro.*

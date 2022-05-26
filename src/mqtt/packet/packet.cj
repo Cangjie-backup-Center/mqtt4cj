@@ -1,9 +1,9 @@
-package packet
+package mqtt.packet
 
 from std import collection.*
 from encoding import hex.*
 
-public open class MqttMessage {
+public open class MqttPacket <: ToString {
     static let MQTT_VERSION_V3: UInt8 = 0x04
     static let MQTT_VERSION_V5: UInt8 = 0x05
 
@@ -70,24 +70,24 @@ public open class MqttMessage {
         return MqttDataUtils.getLengthBuf(length)
     }
 
-    static public func parseMessage(firstByte: UInt8, remLen: Int64, buf: ArrayList<UInt8>): MqttMessage {
+    static public func parseMessage(firstByte: UInt8, remLen: Int64, buf: ArrayList<UInt8>): MqttPacket {
         let packetType = firstByte >> 4
         let packetFlag = firstByte & 0x0f
 
-        println("packetType: ${packetType}")
-
-        var message: MqttMessage = match (packetType) {
+        var message: MqttPacket = match (packetType) {
             case 1 => MqttConnect() //PACKET_TYPE_CONNECT
             case 2 => MqttConnAck(buf) //PACKET_TYPE_CONNACK
+            case 3 => MqttPublish(packetFlag, buf) //PACKET_TYPE_PUBLISH
+            case 9 => MqttSubAck(buf) //PACKET_TYPE_SUBACK
             case 12 => MqttPingReq() //PACKET_TYPE_PINGREQ
             case 13 => MqttPingResp() //PACKET_TYPE_PINGRESP
-            case _ => MqttMessage()
+            case _ => MqttPacket()
         }
         return message
     }
 
     public open func toString(): String {
-        return "MqttMessage:"
+        return "MqttPacket []"
     }
 
     public open func printHex() {
@@ -103,8 +103,8 @@ public enum MqttVersion {
 
     public func value(): UInt8 {
         return match (this) {
-            case V3 => MqttMessage.MQTT_VERSION_V3
-            case V5 => MqttMessage.MQTT_VERSION_V5
+            case V3 => MqttPacket.MQTT_VERSION_V3
+            case V5 => MqttPacket.MQTT_VERSION_V5
         }
     }
 }

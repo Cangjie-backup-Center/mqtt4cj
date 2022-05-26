@@ -1,4 +1,5 @@
 import mqtt.*
+import mqtt.packet.*
 
 func on_connect(rc: Int64) {
     println("链接")
@@ -26,9 +27,13 @@ func on_message(a: MsgData) {
 }
 
 main() {
+    // testMqtt()
+    testMqttV5()
+}
+
+func testMqtt() {
     var mqtt = MQTT("121.40.120.131", 1883, "RAY");
-    //var mqtt = MQTT("test.mosquitto.org", 1883, "test_client_id");
-    
+
     mqtt.on_connect = on_connect
     mqtt.on_subscribe = on_subscribe
     mqtt.on_unsubscribe = on_unsubscribe
@@ -38,11 +43,8 @@ main() {
     //mqtt.username_pw_set("RAY",password:"RAYRAY");
     mqtt.will_set("test1", playload: "晚上好", qos: 1, retain: true)
     mqtt.connect(100)
-    mqtt.subscribe("test3", qos:1);
+    mqtt.subscribe("test3", qos: 1);
     mqtt.loop_start()
-
-    /* mqtt.connectV5(100)
-    mqtt.listenResponse() */
 
     // sleep(30000 * 1000 * 1000);
     // for(i in 1..10)
@@ -54,4 +56,12 @@ main() {
     //mqtt.unsubscribe("mqtt11");
     sleep(20000 * 1000 * 1000);
     mqtt.disconnect();
+}
+
+func testMqttV5() {
+    let client = MqttClient("test.mosquitto.org", 1883, "test_client_id", version: MqttVersion.V5)
+    client.connect(100)
+    client.subscribe("test/#", 0)
+    sleep(20000 * 1000 * 1000)
+    client.disconnect()
 }

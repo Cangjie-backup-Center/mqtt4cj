@@ -1,6 +1,6 @@
-package packet
+package mqtt.packet
 
-public class MqttSubscribe <: MqttMessage {
+public class MqttSubscribe <: MqttPacket {
     let validProperties: Array<UInt8> = [
         MqttProperties.SUBSCRIPTION_IDENTIFIER,
         MqttProperties.SUBSCRIPTION_IDENTIFIER_SINGLE,
@@ -35,15 +35,6 @@ public class MqttSubscribe <: MqttMessage {
         this.version = version
     }
 
-    /* init(subscriptions: ArrayList<MqttSubscribeData>, propertie: MqttProperties, version: MqttVersion) {
-        packetType = PACKET_TYPE_SUBSCRIBE
-        packetFlags = PACKET_RESERVED_MASKS[8]
-        this.subscriptions = subscriptions
-        this.propertie = propertie
-        this.propertie.setValidProperties(validProperties)
-        this.version = version
-    } */
-
     private func setVarHead() {
         varHeadBuf.clear()
         varHeadBuf.addAll(MqttDataUtils.uInt16ToByteBuf(packetId))
@@ -70,6 +61,6 @@ public class MqttSubscribe <: MqttMessage {
     }
 
     public override func toString(): String {
-        return "MqttSubscribe []"
+        return "MqttSubscribe: [packetId=${packetId}, subscriptions=${subscriptions}]"
     }
 }

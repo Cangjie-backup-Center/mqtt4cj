@@ -1,6 +1,6 @@
-package packet
+package mqtt.packet
 
-public class MqttSubscribeData {
+public class MqttSubscribeData <: ToString {
     var topic: String = ""
     var qos: UInt8 = 1
     var noLocal: Bool = false
@@ -24,5 +24,9 @@ public class MqttSubscribeData {
         }
         buf.add(subscriptionOptions)
         return buf
+    }
+
+    public func toString(): String{
+        return "MqttSubscribe(topic=${topic}, qos=${qos})"
     }
 }

@@ -1,6 +1,6 @@
-package packet
+package mqtt.packet
 
-public class MqttPingReq <: MqttMessage {
+public class MqttPingReq <: MqttPacket {
     public init() {
         packetType = PACKET_TYPE_PINGREQ
         packetFlags = PACKET_RESERVED_MASKS[12]

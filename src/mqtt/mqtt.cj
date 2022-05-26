@@ -3,7 +3,6 @@ package mqtt
 from std import socket.*
 from std import collection.*
 from encoding import hex.*
-import packet.*
 
 class MsgType {
     static let CONNECT: UInt8 = 0x10
@@ -71,13 +70,6 @@ public class MQTT {
         this.mid = 0
     }
 
-    private func send(msg: MqttMessage) {
-        if (!s.isClosed()) {
-            println("send msg >>> ${msg.toString()}")
-            s.write(Array(msg.getBuf()))
-        }
-    }
-
     public func will_set(topic: String, playload!: String = "", qos!: Int64 = 0, retain!: Bool = false) {
         willTopic = topic
         willPlayload = playload
@@ -88,12 +80,6 @@ public class MQTT {
     public func username_pw_set(username: String, password!: String = "") {
         this.username = username
         this.password = password
-    }
-
-    public func connectV5(keepalive: UInt16) {
-        s.connect()
-        let con = MqttConnect(clientId, keepalive, MqttVersion.V5)
-        send(con)
     }
 
     public func connect(keepalive: UInt16) {
@@ -234,14 +220,6 @@ public class MQTT {
         IsConnect = false
         s.close();
         on_disconnect(0);
-    }
-
-    public func subscribeV5(topic: String, qos: UInt8) {
-        let subscription = MqttSubscribeData(topic, qos)
-        let propertie = MqttProperties()
-        propertie.setSubscriptionIdentifier(1234)
-        let con = MqttSubscribe(subscription, propertie, MqttVersion.V5)
-        send(con)
     }
 
     public func subscribe(topic: String, qos!: Int64 = 0) {
@@ -478,51 +456,6 @@ public class MQTT {
     public func loop_start() {
         spawn {
              => loop_forever();
-        }
-    }
-
-    public func listenResponse() {
-        spawn {
-             => loopResponse()
-        }
-    }
-
-    private func loopResponse() {
-        var packetType = Array<UInt8>(1, item: 0)
-        while (true) {
-            s.read(packetType)
-
-            /* match (res) {
-                                                                                                                            case Ok(v) => {}
-                                                                                                                            case Err(e) =>
-                                                                                                                                println("ceshi1")
-                                                                                                                        } */
-            var varLenBuf = Array<UInt8>(4, item: 0)
-            s.read(varLenBuf)
-
-            /* match (res) {
-                                                                                                                            case Ok(v) => {}
-                                                                                                                            case Err(e) => println("ceshi2")
-                                                                                                                        } */
-            let lenBuf = ArrayList<UInt8>()
-            lenBuf.addAll(varLenBuf)
-            let len = Int64(MqttDataUtils.readVarByteLength(lenBuf))
-            if (len > 0) {
-                if (len >= 4) {
-                    var buf = Array<UInt8>(len - lenBuf.size(), item: 0)
-                    s.read(buf)
-                    lenBuf.addAll(buf)
-                }
-
-                // println("head hex: ${toHexString(Array(lenBuf))}")
-                let msg = MqttMessage.parseMessage(packetType[0], len, lenBuf)
-                println("receive message >> ${msg.toString()}")
-                if (msg is MqttConnAck) {
-                    subscribeV5("test/#", 0)
-                }
-            }
-
-            sleep(1000)
         }
     }
 

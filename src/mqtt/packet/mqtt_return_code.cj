@@ -1,4 +1,4 @@
-package packet
+package mqtt.packet
 
 public class MqttReturnCode {
     /** Success and general Return Codes **/

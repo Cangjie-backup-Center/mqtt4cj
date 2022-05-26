@@ -1,4 +1,4 @@
-package packet
+package mqtt.packet
 
 from std import collection.*
 
@@ -192,24 +192,24 @@ public class MqttProperties {
 
         // Response Topic
         /* if (responseTopic != null && validProperties.contains(RESPONSE_TOPIC_IDENTIFIER)) {
-                                                                                                                        				propertieBuf.add(RESPONSE_TOPIC_IDENTIFIER);
-                                                                                                                        				//MqttDataTypes.encodeUTF8(outputStream, responseTopic);
-                                                                                                                        			} */
+                                                                                                                                				propertieBuf.add(RESPONSE_TOPIC_IDENTIFIER);
+                                                                                                                                				//MqttDataTypes.encodeUTF8(outputStream, responseTopic);
+                                                                                                                                			} */
 
         // Correlation Data
         /* if (correlationData != null && validProperties.contains(CORRELATION_DATA_IDENTIFIER)) {
-                                                                                                                        				propertieBuf.add(CORRELATION_DATA_IDENTIFIER);
-                                                                                                                        				//outputStream.writeShort(correlationData.length);
-                                                                                                                        				propertieBuf.add(correlationData);
-                                                                                                                        			} */
+                                                                                                                                				propertieBuf.add(CORRELATION_DATA_IDENTIFIER);
+                                                                                                                                				//outputStream.writeShort(correlationData.length);
+                                                                                                                                				propertieBuf.add(correlationData);
+                                                                                                                                			} */
 
         // Subscription Identifier
         /* if (!publishSubscriptionIdentifiers.isEmpty() && validProperties.contains(SUBSCRIPTION_IDENTIFIER_MULTI)) {
-                                                                                                                        				for (Integer subscriptionIdentifier : publishSubscriptionIdentifiers) {
-                                                                                                                        					propertieBuf.add(SUBSCRIPTION_IDENTIFIER);
-                                                                                                                        					propertieBuf.add(MqttDataTypes.encodeVariableByteInteger(subscriptionIdentifier));
-                                                                                                                        				}
-                                                                                                                        			}*/
+                                                                                                                                				for (Integer subscriptionIdentifier : publishSubscriptionIdentifiers) {
+                                                                                                                                					propertieBuf.add(SUBSCRIPTION_IDENTIFIER);
+                                                                                                                                					propertieBuf.add(MqttDataTypes.encodeVariableByteInteger(subscriptionIdentifier));
+                                                                                                                                				}
+                                                                                                                                			}*/
         if (subscribeSubscriptionIdentifier.isUse && validProperties.contains(SUBSCRIPTION_IDENTIFIER_SINGLE)) {
             propertieBuf.add(SUBSCRIPTION_IDENTIFIER)
             propertieBuf.addAll(MqttDataUtils.getLengthBuf(subscribeSubscriptionIdentifier.value))
@@ -392,6 +392,17 @@ public class MqttProperties {
         buf.addAll(MqttDataUtils.getLengthBuf(propertieBuf.size()))
         buf.addAll(propertieBuf)
         return buf
+    }
+
+    public func parseProperties(buf: ArrayList<UInt8>) {
+        let length = MqttDataUtils.readVarByteLength(buf)
+        if (length > 0) {
+            let propertiesBuf = ArrayList<UInt8>()
+            for (i in 0..length) {
+                propertiesBuf.add(buf[0])
+                buf.remove(0)
+            }
+        }
     }
 }
 

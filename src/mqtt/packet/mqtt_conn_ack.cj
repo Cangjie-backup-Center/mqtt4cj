@@ -1,8 +1,8 @@
-package packet
+package mqtt.packet
 
 from std import collection.*
 
-public class MqttConnAck <: MqttMessage {
+public class MqttConnAck <: MqttPacket {
     public var sessionPresentFlags: Bool = false
     public var reasonCode: UInt8 = 0
 
@@ -64,6 +64,8 @@ public class MqttConnAck <: MqttMessage {
     }
 
     init(buf: ArrayList<UInt8>) {
+        packetType = PACKET_TYPE_CONNACK
+        packetFlags = PACKET_RESERVED_MASKS[2]
         sessionPresentFlags = (buf[0] & 0x01) == 0x01
         reasonCode = buf[1]
     }
