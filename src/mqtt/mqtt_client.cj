@@ -31,8 +31,8 @@ public class MqttClient {
     }
 
     public func disconnect() {
-        let buffer_write: Array<UInt8> = [0xE0, 0x00]
-        var res = socket.write(buffer_write)
+        let con = MqttDisconnect(version)
+        send(con)
         socket.close()
     }
 

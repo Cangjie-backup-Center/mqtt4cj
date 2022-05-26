@@ -7,6 +7,6 @@ public class MqttPingResp <: MqttPacket {
     }
 
     public override func toString(): String {
-        return "MqttPingResp:"
+        return "MqttPingResp []"
     }
 }
