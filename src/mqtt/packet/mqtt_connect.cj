@@ -3,15 +3,13 @@ package mqtt.packet
 from std import collection.*
 
 public class MqttConnect <: MqttPacket {
-    // let mqttVersion: UInt8 = 5
-    var clientId: String = ""
-    var userName: String = ""
-    var password: String = ""
+    public var clientId: String = ""
+    public var userName: String = ""
+    public var password: String = ""
 
-    //private MqttMessage willMessage;
-    var cleanStart = false
-    var willMessage: String = ""
-    var keepAlive: UInt16 = 0
+    public var cleanStart = false
+    public var willMessage: MqttMessage = MqttMessage(Array())
+    public var keepAlive: UInt16 = 0
 
     let validProperties: Array<UInt8> = [
         MqttProperties.SESSION_EXPIRY_INTERVAL_IDENTIFIER,
@@ -28,45 +26,29 @@ public class MqttConnect <: MqttPacket {
 
     var propertie = MqttProperties(validProperties)
 
-    public init() {
-        packetType = PACKET_TYPE_CONNECT
-        packetFlags = PACKET_RESERVED_MASKS[1]
-        cleanStart = true
-        keepAlive = 60
-        clientId = "testClientId"
-        userName = "username"
-        password = "password"
-        willMessage = ""
-    }
-
-    public init(clientId: String, keepAlive: UInt16) {
+    public init(
+        clientId: String,
+        keepAlive!: UInt16 = 60,
+        propertie!: MqttProperties = MqttProperties(),
+        version!: MqttVersion = MqttVersion.V3
+    ) {
         packetType = PACKET_TYPE_CONNECT
         packetFlags = PACKET_RESERVED_MASKS[1]
         cleanStart = true
         this.keepAlive = keepAlive
         this.clientId = clientId
-    }
-
-    public init(clientId: String, keepAlive: UInt16, version: MqttVersion) {
-        packetType = PACKET_TYPE_CONNECT
-        packetFlags = PACKET_RESERVED_MASKS[1]
-        cleanStart = true
-        this.keepAlive = keepAlive
-        this.clientId = clientId
+        this.propertie = propertie
+        this.propertie.setValidProperties(validProperties)
         this.version = version
     }
 
-    public init(propertie: MqttProperties) {
+    init(
+        buf: ArrayList<UInt8>,
+        version!: MqttVersion = MqttVersion.V3
+    ) {
         packetType = PACKET_TYPE_CONNECT
         packetFlags = PACKET_RESERVED_MASKS[1]
-        cleanStart = true
-        keepAlive = 60
-        clientId = "testClientId"
-        userName = "username"
-        password = "password"
-        willMessage = ""
-        this.propertie = propertie
-        this.propertie.setValidProperties(validProperties)
+        this.version = version
     }
 
     private func setVarHead() {
@@ -96,9 +78,9 @@ public class MqttConnect <: MqttPacket {
         if (cleanStart) {
             connectFlags |= 0x02
         }
-        if (!willMessage.isEmpty()) {
+        /* if (!willMessage.isEmpty()) {
             connectFlags |= 0x04
-        }
+        } */
         if (!userName.isEmpty()) {
             connectFlags |= 0x80
         }

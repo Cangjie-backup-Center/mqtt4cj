@@ -18,7 +18,7 @@ public class MqttSubAck <: MqttPacket {
         MqttProperties.USER_DEFINED_PAIR_IDENTIFIER
     ]
 
-    var packetId: UInt16 = 10
+    var packetId: UInt16 = 0
     var propertie = MqttProperties(validProperties)
 
     public init() {
@@ -34,14 +34,17 @@ public class MqttSubAck <: MqttPacket {
         this.version = version
     }
 
-    init(buf: ArrayList<UInt8>) {
+    init(buf: ArrayList<UInt8>, version!: MqttVersion = MqttVersion.V3) {
         packetType = PACKET_TYPE_SUBACK
         packetFlags = PACKET_RESERVED_MASKS[9]
+        this.version = version
         packetId = MqttDataUtils.byteBufToUInt16(buf)
         for (i in 0..2) {
             buf.remove(0)
         }
-        propertie.parseProperties(buf)
+        if (version.value() == MQTT_VERSION_V5) {
+            propertie.parseProperties(buf)
+        }
         payloadBuf.clear()
         payloadBuf.addAll(buf)
     }

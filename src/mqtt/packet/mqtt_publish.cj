@@ -13,35 +13,47 @@ public class MqttPublish <: MqttPacket {
         MqttProperties.SUBSCRIPTION_IDENTIFIER
     ]
 
-    var propertie = MqttProperties(validProperties)
+    var propertie: MqttProperties
 
-    var packetId: UInt16 = 10
-    var qos: UInt8 = 1
-    var dup = false
-    var retained = false
-    var topic: String = ""
+    public var packetId: UInt16
+    public var qos: UInt8 = 1
+    public var dup = false
+    public var retained = false
+    public var topic: String = ""
 
-    //var payload = ArrayList<UInt8>()
-    public init() {
+    public init(
+        topic: String,
+        msg: MqttMessage,
+        packetId!: UInt16 = 0,
+        propertie!: MqttProperties = MqttProperties(),
+        version!: MqttVersion = MqttVersion.V3
+    ) {
         packetType = PACKET_TYPE_PUBLISH
-        setPacketFlags()
-    }
 
-    public init(topic: String, msg: MqttMessage, version: MqttVersion) {
-        packetType = PACKET_TYPE_PUBLISH
-        payloadBuf.clear()
-        payloadBuf.addAll(msg.payload)
+        this.topic = topic
+        this.packetId = packetId
+        this.propertie = propertie
+        this.propertie.setValidProperties(validProperties)
+        this.version = version
+
         this.qos = msg.qos
         this.dup = msg.dup
         this.retained = msg.retained
+        payloadBuf.clear()
+        payloadBuf.addAll(msg.payload)
         setPacketFlags()
-        this.topic = topic
-        this.version = version
     }
 
-    init(packetFlags: UInt8, buf: ArrayList<UInt8>) {
+    init(
+        packetFlags: UInt8,
+        buf: ArrayList<UInt8>,
+        version!: MqttVersion = MqttVersion.V3
+    ) {
         packetType = PACKET_TYPE_CONNACK
+        propertie = MqttProperties(validProperties)
+        this.version = version
         this.packetFlags = packetFlags
+        packetId = 0
         qos = (packetFlags >> 1) & 0x03
         if ((packetFlags & 0x01) == 0x01) {
             retained = true
@@ -56,7 +68,9 @@ public class MqttPublish <: MqttPacket {
                 buf.remove(0)
             }
         }
-        propertie.parseProperties(buf)
+        if (version.value() == MQTT_VERSION_V5) {
+            propertie.parseProperties(buf)
+        }
         payloadBuf.clear()
         payloadBuf.addAll(buf)
     }
@@ -89,7 +103,7 @@ public class MqttPublish <: MqttPacket {
     }
 
     public override func toString(): String {
-        return "MqttSubscribe [packetId=${packetId}, topic=${topic}, qos=${qos}, dup=${dup}, " +
-        "retained=${retained}, payload=${String.fromUtf8(Array(payloadBuf))}]"
+        return "MqttPublish [packetId=${packetId}, topic=${topic}, qos=${qos}, dup=${dup}, " +
+            "retained=${retained}, payload=${String.fromUtf8(Array(payloadBuf))}]"
     }
 }

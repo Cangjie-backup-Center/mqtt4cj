@@ -49,23 +49,27 @@ public class MqttConnAck <: MqttPacket {
         MqttProperties.USER_DEFINED_PAIR_IDENTIFIER
     ]
 
-    var propertie = MqttProperties(validProperties)
+    var propertie: MqttProperties
 
-    init() {
-        packetType = PACKET_TYPE_CONNACK
-        packetFlags = PACKET_RESERVED_MASKS[2]
-    }
-
-    init(propertie: MqttProperties) {
+    init(
+        propertie!: MqttProperties = MqttProperties(),
+        version!: MqttVersion = MqttVersion.V3
+    ) {
         packetType = PACKET_TYPE_CONNACK
         packetFlags = PACKET_RESERVED_MASKS[2]
         this.propertie = propertie
         this.propertie.setValidProperties(validProperties)
+        this.version = version
     }
 
-    init(buf: ArrayList<UInt8>) {
+    init(
+        buf: ArrayList<UInt8>,
+        version!: MqttVersion = MqttVersion.V3
+    ) {
         packetType = PACKET_TYPE_CONNACK
         packetFlags = PACKET_RESERVED_MASKS[2]
+        this.version = version
+        propertie = MqttProperties(validProperties)
         sessionPresentFlags = (buf[0] & 0x01) == 0x01
         reasonCode = buf[1]
     }

@@ -28,7 +28,7 @@ public class MqttSubscribeTest {
 		userDefinedProperties.add(UserProperty(userKey3, userValue3))
         propertie.setUserProperties(userDefinedProperties)
 		propertie.setSubscriptionIdentifier(subscriptionIdentifier)
-        let msg = MqttSubscribe(subscription, propertie, MqttVersion.V5)
+        let msg = MqttSubscribe(ArrayList([subscription]), propertie: propertie, version: MqttVersion.V5)
         println("MqttSubscribe")
         msg.printHex()
     }

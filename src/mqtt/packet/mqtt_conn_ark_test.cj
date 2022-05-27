@@ -61,7 +61,7 @@ public class MqttConnAckTest {
 		propertie.setAuthenticationMethod(authMethod)
 		propertie.setAuthenticationData(authData)
 
-        let msg = MqttConnAck(propertie)
+        let msg = MqttConnAck(propertie: propertie)
         msg.sessionPresentFlags = true
         msg.reasonCode = MqttReturnCode.RETURN_CODE_SERVER_MOVED
         println("MqttConnAck")

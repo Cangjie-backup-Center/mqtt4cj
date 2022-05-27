@@ -20,15 +20,84 @@ MQTT（Message Queuing Telemetry Transport，消息队列遥测传输协议）�
 
 #### 安装教程
 
-1.  xxxx
-2.  xxxx
-3.  xxxx
+下载源码
+```
+git clone https://gitee.com/HW-PLLab/mqtt4cj.git
+```
+
+源码编译
+```
+cd mqtt4cj
+cpm build
+```
+
+运行程序
+```
+cd mqtt4cj
+./bin/main 
+```
+
+单元测试
+```
+cpm test src/mqtt/packet
+```
 
 #### 使用说明
 
-1.  xxxx
-2.  xxxx
-3.  xxxx
+导入mqtt包
+```
+import mqtt.*
+import mqtt.packet.*
+```
+
+创建mqtt客户端
+
+- `host` 主机名
+- `port` 端口号
+- `clientId` 客户端标识符
+- `version` mqtt协议版本
+```
+    let client = MqttClient("test.mosquitto.org", 1883, "test_client_id", version: MqttVersion.V5)
+```
+
+创建连接
+
+- `keepAlive` 保持活跃时间（默认值为60）
+```
+    client.connect(keepAlive: 100)
+```
+
+订阅主题
+
+- `topic` 主题名称
+- `qos` 服务质量等级（默认值为1）
+```
+    client.subscribe("test/cj_sub", qos: 0) 
+```
+
+取消订阅
+
+- `topic` 主题名称
+- `qos` 服务质量等级（默认值为1）
+```
+    client.unsubscribe("test/cj_sub", qos: 0) 
+```
+
+发布消息
+
+- `topic` 主题名称
+- `msg` 消息内容
+- `qos` 服务质量等级（默认值为1）
+```
+    client.publish("test/cj_pub", "hello mqtt4cj pub", qos: 0)
+```
+
+
+断开连接
+
+```
+    client.disconnect()
+```
 
 #### 参与贡献
 

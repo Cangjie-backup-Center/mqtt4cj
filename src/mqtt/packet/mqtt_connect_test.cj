@@ -5,6 +5,10 @@ from std import unittest.testmacro.*
 
 @Test
 public class MqttConnectTest {
+    private let clientId = "testClientId"
+    private let userName = "userName"
+    private let password = "password"
+    private let cleanStart = true
     private let sessionExpiryInterval: Int32 = 60
     private let maxPacketSize: Int32 = 128000
     private let topicAliasMax: Int16 = 5
@@ -34,7 +38,10 @@ public class MqttConnectTest {
 		userDefinedProperties.add(UserProperty(userKey2, userValue2))
 		userDefinedProperties.add(UserProperty(userKey3, userValue3))
         propertie.setUserProperties(userDefinedProperties)
-        let msg = MqttConnect(propertie)
+        let msg = MqttConnect(clientId, propertie: propertie, version: MqttVersion.V5)
+        msg.userName = userName
+        msg.password = password
+        msg.cleanStart = cleanStart
         println("MqttConnect")
         msg.printHex()
     }

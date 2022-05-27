@@ -42,20 +42,33 @@ public class MqttDisconnect <: MqttPacket {
 
     var propertie = MqttProperties(validProperties)
 
-    public var returnCode: UInt8 = MqttReturnCode.RETURN_CODE_SUCCESS
+    public var returnCode: UInt8
 
-    public init(version: MqttVersion) {
+    public init(
+        returnCode!: UInt8 = MqttReturnCode.RETURN_CODE_SUCCESS,
+        propertie!: MqttProperties = MqttProperties(),
+        version!: MqttVersion = MqttVersion.V3
+    ) {
         packetType = PACKET_TYPE_DISCONNECT
         packetFlags = PACKET_RESERVED_MASKS[14]
-        this.version = version
-    }
-
-    public init(propertie: MqttProperties, version: MqttVersion) {
-        packetType = PACKET_TYPE_DISCONNECT
-        packetFlags = PACKET_RESERVED_MASKS[14]
+        this.returnCode = returnCode
         this.propertie = propertie
         this.propertie.setValidProperties(validProperties)
         this.version = version
+    }
+
+    init(buf: ArrayList<UInt8>, version!: MqttVersion = MqttVersion.V3) {
+        packetType = PACKET_TYPE_DISCONNECT
+        packetFlags = PACKET_RESERVED_MASKS[14]
+        this.version = version
+        propertie = MqttProperties(validProperties)
+        returnCode = buf[0]
+        buf.remove(0)
+        if (version.value() == MQTT_VERSION_V5) {
+            propertie.parseProperties(buf)
+        }
+        payloadBuf.clear()
+        payloadBuf.addAll(buf)
     }
 
     private func setVarHead() {

@@ -23,7 +23,7 @@ public open class MqttPacket <: ToString {
     static let PACKET_TYPE_PINGREQ: UInt8 = 12 //心跳请求
     static let PACKET_TYPE_PINGRESP: UInt8 = 13 //心跳响应
     static let PACKET_TYPE_DISCONNECT: UInt8 = 14 //客户端断开连接
-    static let PACKET_TYPE_AUTH: UInt8 = 15
+    static let PACKET_TYPE_AUTH: UInt8 = 15 //认证交换
 
     static let PACKET_RESERVED_MASKS: Array<UInt8> = [0, 0, 0, 0, 0, 0, 2, 0, 2, 0, 2, 0, 0, 0, 0, 0]
 
@@ -32,7 +32,7 @@ public open class MqttPacket <: ToString {
     let varHeadBuf = ArrayList<UInt8>()
     let payloadBuf = ArrayList<UInt8>()
 
-    var version =  MqttVersion.V3
+    var version = MqttVersion.V3
 
     public open func getVarHeadBuf(): ArrayList<UInt8> {
         return varHeadBuf
@@ -70,17 +70,31 @@ public open class MqttPacket <: ToString {
         return MqttDataUtils.getLengthBuf(length)
     }
 
-    static public func parseMessage(firstByte: UInt8, remLen: Int64, buf: ArrayList<UInt8>): MqttPacket {
+    static public func parseMessage(
+        firstByte: UInt8,
+        remLen: Int64,
+        buf: ArrayList<UInt8>,
+        version!: MqttVersion = MqttVersion.V3
+    ): MqttPacket {
         let packetType = firstByte >> 4
         let packetFlag = firstByte & 0x0f
 
         var message: MqttPacket = match (packetType) {
-            case 1 => MqttConnect() //PACKET_TYPE_CONNECT
-            case 2 => MqttConnAck(buf) //PACKET_TYPE_CONNACK
-            case 3 => MqttPublish(packetFlag, buf) //PACKET_TYPE_PUBLISH
-            case 9 => MqttSubAck(buf) //PACKET_TYPE_SUBACK
+            case 1 => MqttConnect(buf, version: version) //PACKET_TYPE_CONNECT
+            case 2 => MqttConnAck(buf, version: version) //PACKET_TYPE_CONNACK
+            case 3 => MqttPublish(packetFlag, buf, version: version) //PACKET_TYPE_PUBLISH
+            case 4 => MqttPubAck(buf, version: version) //PACKET_TYPE_PUBACK
+            case 5 => MqttPubRec(buf, version: version) //PACKET_TYPE_PUBREC
+            case 6 => MqttPubRel(buf, version: version) //PACKET_TYPE_PUBREL
+            case 7 => MqttPubComp(buf, version: version) //PACKET_TYPE_PUBCOMP
+            case 8 => MqttSubscribe(buf, version: version) //PACKET_TYPE_SUBSCRIBE
+            case 9 => MqttSubAck(buf, version: version) //PACKET_TYPE_SUBACK
+            case 10 => MqttUnsubscribe(buf, version: version) //PACKET_TYPE_UNSUBSCRIBE
+            case 11 => MqttUnsubAck(buf, version: version) //PACKET_TYPE_UNSUBACK
             case 12 => MqttPingReq() //PACKET_TYPE_PINGREQ
             case 13 => MqttPingResp() //PACKET_TYPE_PINGRESP
+            case 14 => MqttDisconnect(buf, version: version) //PACKET_TYPE_DISCONNECT
+            case 15 => MqttAuth(buf, version: version) //PACKET_TYPE_AUTH
             case _ => MqttPacket()
         }
         return message

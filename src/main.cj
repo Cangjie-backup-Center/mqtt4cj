@@ -60,8 +60,9 @@ func testMqtt() {
 
 func testMqttV5() {
     let client = MqttClient("test.mosquitto.org", 1883, "test_client_id", version: MqttVersion.V5)
-    client.connect(100)
-    client.subscribe("test/#", 0)
+    client.connect(keepAlive: 100)
+    client.subscribe("test/cj_sub", qos: 0) 
+    client.publish("test/cj_pub", "hello mqtt4cj pub", qos: 0)
     sleep(20000 * 1000 * 1000)
     client.disconnect()
 }
