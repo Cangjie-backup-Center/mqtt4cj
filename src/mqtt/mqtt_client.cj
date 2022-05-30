@@ -4,6 +4,7 @@ from std import socket.*
 from std import collection.*
 from encoding import hex.*
 import mqtt.packet.*
+import mqtt.utils.*
 
 public class MqttClient {
     var socket: Socket
@@ -23,7 +24,7 @@ public class MqttClient {
         }
     }
 
-    public func connect(keepAlive!: UInt16 = 60) {
+    public func connect(keepAlive!: Int16 = 60) {
         socket.connect()
         listenResponse()
         send(MqttConnect(clientId, keepAlive: keepAlive, version: version))

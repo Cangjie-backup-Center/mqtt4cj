@@ -6,6 +6,7 @@ from std import unittest.testmacro.*
 @Test
 public class MqttConnAckTest {
     private let sessionPresent: Bool = true
+    private let reasonCode: UInt8 = MqttReturnCode.RETURN_CODE_SERVER_MOVED
     private let retainAvailableAdvertisement: Bool = true
     private let sessionExpiryInterval: Int32 = 60
     private let maximumPacketSize: Int32 = 128000
@@ -31,6 +32,21 @@ public class MqttConnAckTest {
 
     @TestCase
     public func mqttConnArk(): Unit {
+        //mqtt 3.1
+        let conAck = generatePacket()
+        let packet = (MqttPacket.parseMessage(conAck.getBuf()) as MqttConnAck).getOrThrow()
+        @Assert(packet.sessionPresentFlags, sessionPresent)
+        @Assert(packet.reasonCode, reasonCode)
+
+        //mqtt 5.0
+        let conAckV5 = generatePacket(version: MqttVersion.V5)
+        let packetV5 = (MqttPacket.parseMessage(conAckV5.getBuf()) as MqttConnAck).getOrThrow()
+        @Assert(packetV5.sessionPresentFlags, sessionPresent)
+        @Assert(packetV5.reasonCode, reasonCode)
+    }
+
+    //生成数据包
+    private func generatePacket(version!: MqttVersion = MqttVersion.V3): MqttConnAck {
         let propertie = MqttProperties()
 		
 		propertie.setReceiveMaximum(receiveMaximum)
@@ -62,9 +78,8 @@ public class MqttConnAckTest {
 		propertie.setAuthenticationData(authData)
 
         let msg = MqttConnAck(propertie: propertie)
-        msg.sessionPresentFlags = true
-        msg.reasonCode = MqttReturnCode.RETURN_CODE_SERVER_MOVED
-        println("MqttConnAck")
-        msg.printHex()
+        msg.sessionPresentFlags = sessionPresent
+        msg.reasonCode = reasonCode
+        return msg
     }
 }

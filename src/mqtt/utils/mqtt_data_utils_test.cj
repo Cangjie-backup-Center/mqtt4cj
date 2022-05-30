@@ -1,4 +1,4 @@
-package mqtt.packet
+package mqtt.utils
 
 from std import unittest.*
 from std import unittest.testmacro.*
@@ -8,10 +8,10 @@ public class MqttDataUtilsTest {
 
     @TestCase
     public func lengthBufTset(): Unit {
-        @Assert(toHexString(Array<UInt8>(MqttDataUtils.getLengthBuf(127))), "7f")
-        @Assert(toHexString(Array<UInt8>(MqttDataUtils.getLengthBuf(16383))), "ff7f")
-        @Assert(toHexString(Array<UInt8>(MqttDataUtils.getLengthBuf(2097151))), "ffff7f")
-        @Assert(toHexString(Array<UInt8>(MqttDataUtils.getLengthBuf(268435455))), "ffffff7f")
+        @Assert(toHexString(Array<UInt8>(MqttDataUtils.generateVarLengthBuf(127))), "7f")
+        @Assert(toHexString(Array<UInt8>(MqttDataUtils.generateVarLengthBuf(16383))), "ff7f")
+        @Assert(toHexString(Array<UInt8>(MqttDataUtils.generateVarLengthBuf(2097151))), "ffff7f")
+        @Assert(toHexString(Array<UInt8>(MqttDataUtils.generateVarLengthBuf(268435455))), "ffffff7f")
     }
 
     @TestCase

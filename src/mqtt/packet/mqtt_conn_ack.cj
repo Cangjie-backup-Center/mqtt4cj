@@ -72,6 +72,9 @@ public class MqttConnAck <: MqttPacket {
         propertie = MqttProperties(validProperties)
         sessionPresentFlags = (buf[0] & 0x01) == 0x01
         reasonCode = buf[1]
+        if (version.value() == MQTT_VERSION_V5) {
+            propertie.parseProperties(buf)
+        }
     }
 
     private func setVarHead() {

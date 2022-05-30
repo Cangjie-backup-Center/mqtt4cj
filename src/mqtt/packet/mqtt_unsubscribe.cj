@@ -31,9 +31,6 @@ public class MqttUnsubscribe <: MqttPacket {
         this.subscriptions = ArrayList<MqttSubscribeData>()
         propertie = MqttProperties(validProperties)
         packetId = MqttDataUtils.byteBufToUInt16(buf)
-        for (i in 0..2) {
-            buf.remove(0)
-        }
         if (version.value() == MQTT_VERSION_V5) {
             propertie.parseProperties(buf)
         }

@@ -37,8 +37,7 @@ public class MqttAuth <: MqttPacket {
         reasonCode = MqttReturnCode.RETURN_CODE_SUCCESS
         propertie = MqttProperties(validProperties)
         if (version.value() == MQTT_VERSION_V5) {
-            reasonCode = buf[0]
-            buf.remove(0)
+            reasonCode = MqttDataUtils.readByte(buf)
             propertie.parseProperties(buf)
         }
     }

@@ -19,6 +19,17 @@ public class MqttSubscribeTest {
 
     @TestCase
     public func mqttSubscribe(): Unit {
+        //mqtt 3.1
+        let subscribe = generatePacket()
+        let packet = (MqttPacket.parseMessage(subscribe.getBuf()) as MqttSubscribe).getOrThrow()
+
+        //mqtt 5.0
+        let subscribeV5 = generatePacket(version: MqttVersion.V5)
+        let packetV5 = (MqttPacket.parseMessage(subscribeV5.getBuf()) as MqttSubscribe).getOrThrow()
+    }
+
+    //生成数据包
+    private func generatePacket(version!: MqttVersion = MqttVersion.V3): MqttSubscribe {
         let subscription = MqttSubscribeData(topicAB, 2) 
 
         let propertie = MqttProperties()
@@ -28,8 +39,6 @@ public class MqttSubscribeTest {
 		userDefinedProperties.add(UserProperty(userKey3, userValue3))
         propertie.setUserProperties(userDefinedProperties)
 		propertie.setSubscriptionIdentifier(subscriptionIdentifier)
-        let msg = MqttSubscribe(ArrayList([subscription]), propertie: propertie, version: MqttVersion.V5)
-        println("MqttSubscribe")
-        msg.printHex()
+        return MqttSubscribe(ArrayList([subscription]), propertie: propertie, version: MqttVersion.V5)
     }
 }

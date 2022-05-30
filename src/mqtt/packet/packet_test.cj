@@ -7,7 +7,6 @@ from std import unittest.testmacro.*
 public class MqttPacketTest {
 
     @TestCase
-    public func lengthBufTset(): Unit {
-        let msg = MqttPacket()
+    public func mqttPacket(): Unit {
     }
 }

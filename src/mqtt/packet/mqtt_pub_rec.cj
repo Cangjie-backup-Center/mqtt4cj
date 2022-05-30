@@ -43,12 +43,8 @@ public class MqttPubRec <: MqttPacket {
         reasonCode = MqttReturnCode.RETURN_CODE_SUCCESS
         propertie = MqttProperties(validProperties)
         packetId = MqttDataUtils.byteBufToUInt16(buf)
-        for (i in 0..2) {
-            buf.remove(0)
-        }
         if (version.value() == MQTT_VERSION_V5) {
-            reasonCode = buf[0]
-            buf.remove(0)
+            reasonCode = MqttDataUtils.readByte(buf)
             propertie.parseProperties(buf)
         }
         payloadBuf.clear()

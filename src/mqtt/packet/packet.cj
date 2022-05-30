@@ -2,6 +2,7 @@ package mqtt.packet
 
 from std import collection.*
 from encoding import hex.*
+import mqtt.utils.*
 
 public open class MqttPacket <: ToString {
     static let MQTT_VERSION_V3: UInt8 = 0x04
@@ -67,7 +68,16 @@ public open class MqttPacket <: ToString {
 
     func getRemainingLength(): ArrayList<UInt8> {
         let length = varHeadBuf.size() + payloadBuf.size()
-        return MqttDataUtils.getLengthBuf(length)
+        return MqttDataUtils.generateVarLengthBuf(length)
+    }
+
+    static public func parseMessage(
+        buf: ArrayList<UInt8>,
+        version!: MqttVersion = MqttVersion.V3
+    ): MqttPacket {
+        let packetType = MqttDataUtils.readByte(buf)
+        let len = Int64(MqttDataUtils.readVarByteLength(buf))
+        return parseMessage(packetType, len, buf, version: version)
     }
 
     static public func parseMessage(
@@ -79,22 +89,22 @@ public open class MqttPacket <: ToString {
         let packetType = firstByte >> 4
         let packetFlag = firstByte & 0x0f
 
-        var message: MqttPacket = match (packetType) {
-            case 1 => MqttConnect(buf, version: version) //PACKET_TYPE_CONNECT
-            case 2 => MqttConnAck(buf, version: version) //PACKET_TYPE_CONNACK
-            case 3 => MqttPublish(packetFlag, buf, version: version) //PACKET_TYPE_PUBLISH
-            case 4 => MqttPubAck(buf, version: version) //PACKET_TYPE_PUBACK
-            case 5 => MqttPubRec(buf, version: version) //PACKET_TYPE_PUBREC
-            case 6 => MqttPubRel(buf, version: version) //PACKET_TYPE_PUBREL
-            case 7 => MqttPubComp(buf, version: version) //PACKET_TYPE_PUBCOMP
-            case 8 => MqttSubscribe(buf, version: version) //PACKET_TYPE_SUBSCRIBE
-            case 9 => MqttSubAck(buf, version: version) //PACKET_TYPE_SUBACK
-            case 10 => MqttUnsubscribe(buf, version: version) //PACKET_TYPE_UNSUBSCRIBE
-            case 11 => MqttUnsubAck(buf, version: version) //PACKET_TYPE_UNSUBACK
-            case 12 => MqttPingReq() //PACKET_TYPE_PINGREQ
-            case 13 => MqttPingResp() //PACKET_TYPE_PINGRESP
-            case 14 => MqttDisconnect(buf, version: version) //PACKET_TYPE_DISCONNECT
-            case 15 => MqttAuth(buf, version: version) //PACKET_TYPE_AUTH
+        var message: MqttPacket = match {
+            case packetType == PACKET_TYPE_CONNECT => MqttConnect(buf)
+            case packetType == PACKET_TYPE_CONNACK => MqttConnAck(buf, version: version)
+            case packetType == PACKET_TYPE_PUBLISH => MqttPublish(packetFlag, buf, version: version)
+            case packetType == PACKET_TYPE_PUBACK => MqttPubAck(buf, version: version)
+            case packetType == PACKET_TYPE_PUBREC => MqttPubRec(buf, version: version)
+            case packetType == PACKET_TYPE_PUBREL => MqttPubRel(buf, version: version)
+            case packetType == PACKET_TYPE_PUBCOMP => MqttPubComp(buf, version: version)
+            case packetType == PACKET_TYPE_SUBSCRIBE => MqttSubscribe(buf, version: version)
+            case packetType == PACKET_TYPE_SUBACK => MqttSubAck(buf, version: version)
+            case packetType == PACKET_TYPE_UNSUBSCRIBE => MqttUnsubscribe(buf, version: version)
+            case packetType == PACKET_TYPE_UNSUBACK => MqttUnsubAck(buf, version: version)
+            case packetType == PACKET_TYPE_PINGREQ => MqttPingReq()
+            case packetType == PACKET_TYPE_PINGRESP => MqttPingResp()
+            case packetType == PACKET_TYPE_DISCONNECT => MqttDisconnect(buf, version: version)
+            case packetType == PACKET_TYPE_AUTH => MqttAuth(buf, version: version)
             case _ => MqttPacket()
         }
         return message

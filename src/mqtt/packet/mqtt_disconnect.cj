@@ -62,8 +62,7 @@ public class MqttDisconnect <: MqttPacket {
         packetFlags = PACKET_RESERVED_MASKS[14]
         this.version = version
         propertie = MqttProperties(validProperties)
-        returnCode = buf[0]
-        buf.remove(0)
+        returnCode = MqttDataUtils.readByte(buf)
         if (version.value() == MQTT_VERSION_V5) {
             propertie.parseProperties(buf)
         }
