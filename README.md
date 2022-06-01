@@ -24,6 +24,9 @@ MQTT（Message Queuing Telemetry Transport，消息队列遥测传输协议）�
 ###### 消息重发，自动重连机制
 ###### MQTT5.0
 
+###### 报文封装与解析
+###### 数据解包优化
+
 
 
 ### 安装教程
@@ -47,7 +50,7 @@ cd mqtt4cj
 
 单元测试
 ```
-cpm test src/mqtt/packet
+cpm test test/packet
 ```
 
 ### 使用说明

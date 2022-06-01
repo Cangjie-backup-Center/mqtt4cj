@@ -1,7 +1,9 @@
-package mqtt.utils
+package utils
 
 from std import unittest.*
 from std import unittest.testmacro.*
+from encoding import hex.*
+import mqtt.utils.*
 
 @Test
 public class MqttDataUtilsTest {

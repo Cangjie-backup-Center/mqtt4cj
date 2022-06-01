@@ -1,7 +1,8 @@
-package mqtt.packet
+package packet
 
 from std import unittest.*
 from std import unittest.testmacro.*
+import mqtt.packet.*
 
 @Test
 public class MqttSubscribeTest {

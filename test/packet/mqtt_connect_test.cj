@@ -1,7 +1,9 @@
-package mqtt.packet
+package packet
 
 from std import unittest.*
 from std import unittest.testmacro.*
+from std import collection.*
+import mqtt.packet.*
 
 @Test
 public class MqttConnectTest {
@@ -32,7 +34,7 @@ public class MqttConnectTest {
     @TestCase
     public func mqttConnect(): Unit {
         //mqtt 3.1
-        /* let connect = generatePacket()
+        let connect = generatePacket()
         let packet = (MqttPacket.parseMessage(connect.getBuf()) as MqttConnect).getOrThrow()
         @Assert(packet.cleanStart, cleanStart)
         @Assert(packet.keepAlive, keepAlive)
@@ -41,7 +43,7 @@ public class MqttConnectTest {
         @Assert(packet.password, password)
         @Assert(packet.willDestination, willDestination)
         @Assert(packet.getWillMessage().qos, willQoS)
-        //@Assert(packet.getWillMessage().payload, willPayload.toUtf8Array()) */
+        //@Assert(packet.getWillMessage().payload, willPayload.toUtf8Array())
 
         //mqtt 5.0
         let connectV5 = generatePacket(version: MqttVersion.V5)

@@ -51,7 +51,7 @@ public class MqttConnAck <: MqttPacket {
 
     var propertie: MqttProperties
 
-    init(
+    public init(
         propertie!: MqttProperties = MqttProperties(),
         version!: MqttVersion = MqttVersion.V3
     ) {
