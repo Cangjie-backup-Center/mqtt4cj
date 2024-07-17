@@ -1,7 +1,7 @@
 /*
- * @Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
+ * @Copyright (c) Huawei Technologies Co., Ltd. 2023-2024. All rights reserved.
  */
-package mqttv3
+package mqtt4cj.mqttv3
 
 /**
  * Provides a mechanism for tracking the completion of an asynchronous task.
@@ -291,14 +291,14 @@ public open class MqttToken <: IMqttToken {
     }
 
     /**
-     * @return the granted QoS list from a suback 
+     * @return the granted QoS list from a suback
      */
     public func getGrantedQos(): Array<Int64> {
         return internalTok.getGrantedQos()
     }
 
     /**
-     * @return the session present flag from a connack 
+     * @return the session present flag from a connack
      */
     public func getSessionPresent(): Bool {
         return internalTok.getSessionPresent()
@@ -312,7 +312,7 @@ public open class MqttToken <: IMqttToken {
     }
 
     /**
-     * toString 
+     * toString
      * @return String
      */
     public func toString(): String {

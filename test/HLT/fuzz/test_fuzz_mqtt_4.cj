@@ -1,10 +1,10 @@
 //3rd_party_lib:mqtt4cj/build/release/mqtt4cj
-from mqtt4cj import mqttv3.*
-from std import fs.*
-from std import os.posix.*
-from std import math.*
-from fuzz import fuzz.*
-from std import time.*
+public import mqtt4cj.mqttv3.*
+public import std.fs.*
+public import std.os.posix.*
+public import std.math.*
+public import fuzz.fuzz.*
+public import std.time.*
 
 var returnFlag: Int32 = 0
 public func fuzz_commsTokenStore_removeToken(dp: DataProvider): Int32 {

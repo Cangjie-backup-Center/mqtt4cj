@@ -1,7 +1,7 @@
 /*
- * @Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
+ * @Copyright (c) Huawei Technologies Co., Ltd. 2023-2024. All rights reserved.
  */
-package mqttv3
+package mqtt4cj.mqttv3
 
 /**
    A NetworkModule provides access to a specific transport to the broker.
@@ -68,6 +68,7 @@ public interface NetworkModule {
 }
 
 public type SocketFactory = (String) -> TcpSocket
+
 let DEFAULT_SOCKET_FACTORY: SocketFactory = {
     urlStr: String =>
     LOGGER.trace("", "DEFAULT_SOCKET_FACTORY", urlStr)
@@ -75,7 +76,7 @@ let DEFAULT_SOCKET_FACTORY: SocketFactory = {
     TcpSocket(url.hostName, UInt16.parse(url.port))
 }
 let DEFAULT_TLS_CLIENT_CONFIG: TlsClientConfig = {
-     =>
+    =>
     var cfg = TlsClientConfig()
     cfg.verifyMode = TrustAll
     cfg
@@ -256,9 +257,6 @@ public open class WebSocketNetworkModule <: NetworkModule & IOStream {
     }
     public open func start(): Unit {
         let clientBuilder = ClientBuilder()
-        if (this.factory.isSome()) {
-            clientBuilder.connector(this.factory())
-        }
         clientBuilder.readTimeout(Duration.second)
         let client = clientBuilder.build()
         let httpHeaders = HttpHeaders()
@@ -268,7 +266,7 @@ public open class WebSocketNetworkModule <: NetworkModule & IOStream {
             }
         }
 
-        let fut: Future<WebSocket> = spawn{
+        let fut: Future<WebSocket> = spawn {
             let (futWebsocket, _) = WebSocket.upgradeFromClient(
                 client,
                 brokerUrl,
@@ -335,9 +333,6 @@ public class WebSocketSecureNetworkModule <: WebSocketNetworkModule {
     }
     public func start(): Unit {
         let clientBuilder = ClientBuilder()
-        if (this.factory.isSome()) {
-            clientBuilder.connector(this.factory())
-        }
         clientBuilder.readTimeout(Duration.second)
         let client = clientBuilder.tlsConfig(cfg).build()
         let httpHeaders = HttpHeaders()
@@ -347,7 +342,7 @@ public class WebSocketSecureNetworkModule <: WebSocketNetworkModule {
             }
         }
 
-        let fut: Future<WebSocket> = spawn{
+        let fut: Future<WebSocket> = spawn {
             let (futWebsocket, _) = WebSocket.upgradeFromClient(
                 client,
                 brokerUrl,

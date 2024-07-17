@@ -1,7 +1,7 @@
 /*
- * @Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
+ * @Copyright (c) Huawei Technologies Co., Ltd. 2023-2024. All rights reserved.
  */
-package mqttv3
+package mqtt4cj.mqttv3
 
 /**
    Represents an object used to pass data to be persisted across the MqttClientPersistence interface.
@@ -300,7 +300,7 @@ public class MemoryPersistence <: MqttClientPersistence {
      * @throws MqttPersistenceException if the persistence has not been opened.
      */
     private func checkIsOpen(): Unit {
-        data.getOrThrow { => MqttPersistenceException()}
+        data.getOrThrow {=> MqttPersistenceException()}
     }
 }
 
@@ -314,7 +314,7 @@ public class MemoryPersistence <: MqttClientPersistence {
  * to be shared by multiple clients.
  *
  * The sub-directory's name is created from a concatenation of the client ID and connection key
- * with any instance of '/', '\\', ':' or ' ' removed.
+ * with any instance of r'/', '\\', r':' or r' ' removed.
  */
 public class MqttDefaultFilePersistence <: MqttClientPersistence {
     private static let MESSAGE_FILE_EXTENSION: String = ".msg"
@@ -358,11 +358,11 @@ public class MqttDefaultFilePersistence <: MqttClientPersistence {
             throw MqttPersistenceException()
         }
         let keyBuffer: StringBuilder = StringBuilder()
-        for (c in clientId.runes() where isSafeChar(c)) {
+        for (c in clientId.runes() where isSafeRune(c)) {
             keyBuffer.append(c)
         }
         keyBuffer.append("-")
-        for (c in theConnection.runes() where isSafeChar(c)) {
+        for (c in theConnection.runes() where isSafeRune(c)) {
             keyBuffer.append(c)
         }
         synchronized(lock) {
@@ -393,7 +393,7 @@ public class MqttDefaultFilePersistence <: MqttClientPersistence {
      * @throws MqttPersistenceException if the persistence has not been opened.
      */
     private func checkIsOpen(): Unit {
-        clientDir.getOrThrow { => MqttPersistenceException()}
+        clientDir.getOrThrow {=> MqttPersistenceException()}
     }
     public func close(): Unit {
         synchronized(lock) {
@@ -486,8 +486,8 @@ public class MqttDefaultFilePersistence <: MqttClientPersistence {
         let files: Array<FileInfo> = Directory(clientDir()).files() |> filter<FileInfo>(FILENAME_FILTER) |> collectArray
         return files
     }
-    private func isSafeChar(c: Char): Bool {
-        return c.isLetter() || c.isNumber() || c == '-' || c == '_'
+    private func isSafeRune(c: Rune): Bool {
+        return c.isLetter() || c.isNumber() || c == r'-' || c == r'_'
     }
 
     /**

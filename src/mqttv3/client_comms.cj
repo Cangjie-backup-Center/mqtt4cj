@@ -1,7 +1,7 @@
 /*
- * @Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
+ * @Copyright (c) Huawei Technologies Co., Ltd. 2023-2024. All rights reserved.
  */
-package mqttv3
+package mqtt4cj.mqttv3
 
 /**
  * Handles client communications with the server. Sends and receives MQTT V3 messages.
@@ -140,7 +140,7 @@ public class ClientComms {
      * @param pingSender
      * @param highResolutionTimer
      * @return ClientComms
-	 * @throws MqttException
+     * @throws MqttException
      */
     public static func build(
         client: IMqttAsyncClient,
@@ -269,7 +269,7 @@ public class ClientComms {
 
                     if (isConnecting()) {
                         throw MqttException(MqttException.REASON_CODE_CONNECT_IN_PROGRESS)
-                    } 
+                    }
                     if (isConnected()) {
                         throw ExceptionHelper.createMqttException(MqttException.REASON_CODE_CLIENT_CONNECTED)
                     }
@@ -355,7 +355,7 @@ public class ClientComms {
      * connect complete
      * @param cack
      * @param mex
-	 * @throws MqttException
+     * @throws MqttException
      */
     public func connectComplete(cack: MqttConnack, mex: ?MqttException): Unit {
         let methodName: String = "connectComplete"
@@ -444,7 +444,7 @@ public class ClientComms {
             // Ignore as we are shutting down
         }
 
-        if(_sender.isSome()){
+        if (_sender.isSome()) {
             sender.stop()
         }
 
@@ -530,7 +530,7 @@ public class ClientComms {
      * @param disconnect
      * @param quiesceTimeout
      * @param token
-	 * @throws MqttException
+     * @throws MqttException
      */
     public func disconnect(disconnect: MqttDisconnect, quiesceTimeout: Duration, token: MqttToken): Unit {
         let methodName: String = "disconnect"
@@ -566,7 +566,7 @@ public class ClientComms {
      * close force
      * @param quiesceTimeout
      * @param disconnectTimeout
-	 * @throws MqttException
+     * @throws MqttException
      */
     public func disconnectForcibly(quiesceTimeout: Duration, disconnectTimeout: Duration): Unit {
         disconnectForcibly(quiesceTimeout, disconnectTimeout, true)
@@ -596,7 +596,7 @@ public class ClientComms {
                 token.waitForCompletion(disconnectTimeout)
             }
         } catch (ex: Exception) {
-            // ignore, probably means we failed to send the disconnect packet.
+        // ignore, probably means we failed to send the disconnect packet.
         } finally {
             token.internalTok.markComplete(None, None)
             shutdownConnection(token, None)

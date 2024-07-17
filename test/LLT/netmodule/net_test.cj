@@ -7,12 +7,13 @@
 // DEPENDENCE: selfsign1.crt
 // DEPENDENCE: private.pem
 // DEPENDENCE: private1.pem
-// EXEC: cjc %import-path %L %l %f server.cj tcp_test.cj tls_test.cj ws_test.cj wss_test.cj
+// EXEC: cjc %import-path %L %l %f server.cj tcp_test.cj tls_test.cj ws_test.cj wss_test.cj --test
 // EXEC: ./main
-from mqtt4cj import mqttv3.*
-from std import unittest.*
-from std import unittest.testmacro.*
+public import mqtt4cj.mqttv3.*
+public import std.unittest.*
+import std.unittest.testmacro.*
 
+/*
 main(): Int64 {
     var code = 0
 
@@ -46,3 +47,4 @@ main(): Int64 {
         info4.errorCount + info4.failedCount
     return 0
 }
+*/

@@ -1,7 +1,7 @@
 /*
- * @Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
+ * @Copyright (c) Huawei Technologies Co., Ltd. 2023-2024. All rights reserved.
  */
-package mqttv3
+package mqtt4cj.mqttv3
 
 public interface MqttPingSender {
 
@@ -64,7 +64,7 @@ public class TimerPingSender <: MqttPingSender {
         log.trace(CLASS_NAME, methodName, "659", [clientid])
 
         // Check ping after first keep alive interval.
-        timer = Timer(start: comms().getKeepAlive(), task: { => run()})
+        timer = Timer.once(comms().getKeepAlive(), this.run)
     }
 
     /**
@@ -82,7 +82,7 @@ public class TimerPingSender <: MqttPingSender {
      * @param  delayInMilliseconds delay in milliseconds.
      */
     public func schedule(delay: Duration): Unit {
-        timer = Timer(start: delay, task: this.run)
+        timer = Timer.once(delay, this.run)
     }
 
     func run(): Unit {

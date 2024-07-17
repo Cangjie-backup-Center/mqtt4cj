@@ -15,7 +15,7 @@ class TlsTester {
         let netModule = fatory.createNetworkModule(URL.parse("tls://127.0.0.1:${tlsport}"), opt, "clientId1")
         netModule.start()
         let input = netModule.getOutputStream()
-        input.write(b"this is a tls msg")
+        input.write("this is a tls msg".toArray())
         input.flush()
         let output = netModule.getInputStream()
         let buf = Array<Byte>(1024, item: 0)

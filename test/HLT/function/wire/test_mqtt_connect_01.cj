@@ -1,10 +1,10 @@
 // 3rd_party_lib:mqtt4cj/build/release/mqtt4cj
 // 3rd_party_lib_ohos:mqtt4cj/build/aarch64-linux-ohos/release/mqtt4cj
-from mqtt4cj import mqttv3.*
-from std import unittest.*
-from std import unittest.testmacro.*
-from std import io.*
-from std import time.*
+public import mqtt4cj.mqttv3.*
+public import std.unittest.*
+import std.unittest.testmacro.*
+public import std.io.*
+public import std.time.*
 
 @Test
 public class Tester {
@@ -43,8 +43,8 @@ public class Tester {
 
     @TestCase
     func t2(): Unit {
-        let charArray: Option<Array<Char>> = ['a', 'b', 'c', '1', '2', '3']
-        let mqttConnect = MqttConnect("love", 0, true, Duration.second * 30309, "zyf", charArray, MqttMessage(), "love")
+        let RuneArray: Option<Array<Rune>> = [r'a', r'b', r'c', r'1', r'2', r'3']
+        let mqttConnect = MqttConnect("love", 0, true, Duration.second * 30309, "zyf", RuneArray, MqttMessage(), "love")
         @Assert(mqttConnect.toString(), "CONNECT clientId love keepAliveInterval 30309")
         @Assert(mqttConnect.isCleanSession(), true)
         @Assert(mqttConnect.getPayload().toString(), "[0, 4, 108, 111, 118, 101, 0, 4, 108, 111, 118, 101, 0, 0, 0, 3, 122, 121, 102, 0, 6, 97, 98, 99, 49, 50, 51]")
@@ -53,15 +53,15 @@ public class Tester {
 
     @TestCase
     func t3(): Unit {
-        let charArray: Option<Array<Char>> = ['a', 'b', 'c', '1', '2', '3']
-        let mqttConnect = MqttConnect("love", 3, true, Duration.second * 30309, "zyf", charArray, MqttMessage(), "love")
+        let RuneArray: Option<Array<Rune>> = [r'a', r'b', r'c', r'1', r'2', r'3']
+        let mqttConnect = MqttConnect("love", 3, true, Duration.second * 30309, "zyf", RuneArray, MqttMessage(), "love")
         @Assert(mqttConnect.getHeader().toString(), "[16, 39, 0, 6, 77, 81, 73, 115, 100, 112, 3, 206, 118, 101]")
     }
 
     @TestCase
     func t4(): Unit {
-        let charArray: Option<Array<Char>> = ['a', 'b', 'c', '1', '2', '3']
-        let mqttConnect = MqttConnect("love", 4, true, Duration.second * 30309, "zyf", charArray, MqttMessage(), "love")
+        let RuneArray: Option<Array<Rune>> = [r'a', r'b', r'c', r'1', r'2', r'3']
+        let mqttConnect = MqttConnect("love", 4, true, Duration.second * 30309, "zyf", RuneArray, MqttMessage(), "love")
         @Assert(mqttConnect.getHeader().toString(), "[16, 37, 0, 4, 77, 81, 84, 84, 4, 206, 118, 101]")
     }
 }

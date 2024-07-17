@@ -1,5 +1,11 @@
+import std.unittest.testmacro.*
 @Test
 class TcpTester {
+    @BeforeAll
+    static func beforeAll(): Unit {
+        setupTcpServer()
+        println("tcp:${tcpport} tls:${tlsport} ws:${wsport} wss:${wssport}")
+    }
     @TestCase
     func t1() {
         let fatory = TCPNetworkModuleFactory()
@@ -10,7 +16,7 @@ class TcpTester {
         )
         netModule.start()
         let input = netModule.getOutputStream()
-        input.write(b"this is a tcp msg")
+        input.write("this is a tcp msg".toArray())
         input.flush()
         let output = netModule.getInputStream()
         let buf = Array<Byte>(1024, item: 0)

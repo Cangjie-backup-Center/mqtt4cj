@@ -1,7 +1,7 @@
 /*
- * @Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
+ * @Copyright (c) Huawei Technologies Co., Ltd. 2023-2024. All rights reserved.
  */
-package mqttv3
+package mqtt4cj.mqttv3
 
 /**
  * countingInputStream
@@ -263,6 +263,7 @@ class ClientState {
                     var confirmMessage: ?MqttPubRel = restoreMessage(key, persistedConfirm) as MqttPubRel
                     if (confirmMessage.isSome()) {
                         confirmMessage.getOrThrow().setDuplicate(true) // REMOVED
+
                         // @TRACE 605=outbound QoS 2 pubrel key={0} message={1}
                         log.trace(CLASS_NAME, methodName, "605", [key, message])
 
@@ -977,10 +978,7 @@ class ClientState {
                     CLASS_NAME,
                     methodName,
                     "645",
-                    [
-                        ack.getMessageId(),
-                        inFlightPubRels
-                    ]
+                    [ack.getMessageId(), inFlightPubRels]
                 )
             }
 

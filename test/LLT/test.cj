@@ -1,38 +1,40 @@
-// EXEC: cjc %import-path %L %l %f
+// EXEC: cjc %import-path %L %l %f --test
 // EXEC: ./main
-from mqtt4cj import mqttv3.*
-from encoding import base64.*
-from encoding import url.*
-from encoding import hex.*
-from net import http.*
-from net import tls.*
-from std import collection.*
-from std import convert.*
-from std import format.*
-from std import fs.*
-from std import io.*
-from std import math.*
-from std import overflow.*
-from std import os.*
-from std import os.posix.*
-from std import regex.*
-from std import socket.*
-from std import sync.*
-from std import time.*
-from std import unicode.*
-from std import unittest.*
-from std import unittest.testmacro.*
-from std import runtime.*
-from std import log.*
-from std import console.*
-from std import random.*
+public import mqtt4cj.mqttv3.*
+public import encoding.base64.*
+public import encoding.url.*
+public import encoding.hex.*
+public import net.http.*
+public import net.tls.*
+public import std.collection.*
+public import std.convert.*
+public import std.format.*
+public import std.fs.*
+public import std.io.*
+public import std.math.*
+public import std.overflow.*
+public import std.os.*
+public import std.os.posix.*
+public import std.regex.*
+public import std.socket.*
+public import std.sync.*
+public import std.time.*
+public import std.unicode.*
+public import std.unittest.*
+import std.unittest.testmacro.*
+public import std.runtime.*
+public import std.log.*
+public import std.console.*
+public import std.random.*
 
+/*
 main(): Int64 {
     let tester = Tester()
     tester.execute()
     tester.printResult()
     0
 }
+*/
 
 @Test
 public class Tester {
@@ -47,7 +49,7 @@ public class Tester {
         var tlsConfig = TlsClientConfig()
         tlsConfig.verifyMode = TrustAll
         let TcpSocketConnector = {
-            authority: String =>
+            authority: SocketAddress =>
             let socket = TcpSocket("www.baidu.com", 443)
             socket.connect()
             return socket

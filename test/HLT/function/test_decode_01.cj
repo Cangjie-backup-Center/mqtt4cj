@@ -1,11 +1,11 @@
 // 3rd_party_lib:mqtt4cj/build/release/mqtt4cj
 // 3rd_party_lib_ohos:mqtt4cj/build/aarch64-linux-ohos/release/mqtt4cj
-from mqtt4cj import mqttv3.*
-from std import log.*
-from std import io.*
-from encoding import hex.*
-from std import convert.*
-from encoding import base64.*
+public import mqtt4cj.mqttv3.*
+public import std.log.*
+public import std.io.*
+public import encoding.hex.*
+public import std.convert.*
+public import encoding.base64.*
 
 @Test
 public class decodeTest {
@@ -58,7 +58,7 @@ public class decodeTest {
     public func test4(): Unit {
         //包含ISOControl字符
         var flag = 1
-        var arr = "测试buffer: ？？？ ${Char(17)}测试Array<UInt8>其他"
+        var arr = "测试buffer: ？？？ ${Rune(17)}测试Array<UInt8>其他"
         var stream = ByteArrayStream()
         stream.write([0])
         stream.write(UInt8(arr.size))

@@ -1,7 +1,7 @@
 /*
- * @Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
+ * @Copyright (c) Huawei Technologies Co., Ltd. 2023-2024. All rights reserved.
  */
-package mqttv3
+package mqtt4cj.mqttv3
 
 class CommsSender {
     private static let CLASS_NAME: String = "CommsSender"
@@ -47,11 +47,9 @@ class CommsSender {
             if (current_state == CommsSenderState.STOPPED && target_state == CommsSenderState.STOPPED) {
                 target_state = CommsSenderState.RUNNING
                 current_state = CommsSenderState.RUNNING
-                senderFuture = Option.Some(
-                    spawn {
-                        this.run()
-                    }
-                )
+                senderFuture = Option.Some(spawn {
+                    this.run()
+                })
             }
         }
 

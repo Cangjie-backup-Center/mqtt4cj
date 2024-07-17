@@ -1,9 +1,9 @@
 // 3rd_party_lib:mqtt4cj/build/release/mqtt4cj
 // 3rd_party_lib_ohos:mqtt4cj/build/aarch64-linux-ohos/release/mqtt4cj
-from mqtt4cj import mqttv3.*
-from std import time.*
-from std import collection.*
-from std import sync.*
+public import mqtt4cj.mqttv3.*
+public import std.time.*
+public import std.collection.*
+public import std.sync.*
 
 @Test
 public class Tester {
@@ -21,7 +21,7 @@ public class Tester {
         let publishClient = MqttAsyncClient.build(serverURI, methodName)
         var publishToken = publishClient.connect()
         publishToken.waitForCompletion()
-        publishClient.publish("id", MqttMessage(b"do one thing"))
+        publishClient.publish("id", MqttMessage("do one thing".toArray()))
         sleep(Duration.second)
         subscribeClient.disconnect()
         subscribeClient.close()
@@ -52,7 +52,7 @@ public class Tester {
         let publishClient = MqttAsyncClient.build(serverURI, methodName)
         var publishToken = publishClient.connect()
         publishToken.waitForCompletion()
-        publishClient.publish("id", MqttMessage(b"do one thing"))
+        publishClient.publish("id", MqttMessage("do one thing".toArray()))
         var im = publishClient.getPendingDeliveryTokens()
         var m = im[0] as MqttDeliveryToken
         @Assert(m.getOrThrow().getMessage().getOrThrow().toString(), "do one thing")
@@ -86,7 +86,7 @@ public class Tester {
         }
         @Assert(publishClient.getBufferedMessageCount(), 2)
         try {
-            publishClient.publish("id", MqttMessage(b"last"))
+            publishClient.publish("id", MqttMessage("last".toArray()))
         } catch (e: Exception) {
             println(e.toString())
         }

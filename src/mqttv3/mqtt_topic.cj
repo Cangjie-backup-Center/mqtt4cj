@@ -1,7 +1,7 @@
 /*
- * @Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
+ * @Copyright (c) Huawei Technologies Co., Ltd. 2023-2024. All rights reserved.
  */
-package mqttv3
+package mqtt4cj.mqttv3
 
 public class MqttTopic {
     public static let TOPIC_LEVEL_SEPARATOR: String = "/"
@@ -18,7 +18,7 @@ public class MqttTopic {
 
     public static let MAX_TOPIC_LEN: Int64 = 65535
 
-    public static let NUL: Char = '\u{0000}'
+    public static let NUL: Rune = r'\u{0000}'
 
     private let comms: ClientComms
 
@@ -40,7 +40,7 @@ public class MqttTopic {
      * create a new {@link MqttMessage} object with a byte array payload and the
      * specified QoS, and then publish it. All other values in the message will be
      * set to the defaults.
-     * 
+     *
      * @param payload
      *            the byte array to use as the payload
      * @param qos
@@ -107,7 +107,7 @@ public class MqttTopic {
 
     /**
      * Returns a string representation of this topic.
-     * 
+     *
      * @return a string representation of this topic.
      */
     public func toString(): String {
@@ -149,33 +149,33 @@ public class MqttTopic {
         }
 
         if (topicString.contains(MULTI_LEVEL_WILDCARD) || topicString.contains(SINGLE_LEVEL_WILDCARD)) {
-            throw IllegalArgumentException("The topic name MUST NOT contain any wildcard characters (#+)")
+            throw IllegalArgumentException("The topic name MUST NOT contain any wildcard Runeacters (#+)")
         }
     }
 
     private static func validateSingleLevelWildcard(topicString: String): Unit {
-        let singleLevelWildcardChar: Char = SINGLE_LEVEL_WILDCARD.toRuneArray()[0]
-        let topicLevelSeparatorChar: Char = TOPIC_LEVEL_SEPARATOR.toRuneArray()[0]
+        let singleLevelWildcardRune: Rune = SINGLE_LEVEL_WILDCARD.toRuneArray()[0]
+        let topicLevelSeparatorRune: Rune = TOPIC_LEVEL_SEPARATOR.toRuneArray()[0]
 
-        let chars: Array<Char> = topicString.toRuneArray()
-        let length: Int64 = chars.size
-        var prev: Char = NUL
-        var next: Char = NUL
+        let Runes: Array<Rune> = topicString.toRuneArray()
+        let length: Int64 = Runes.size
+        var prev: Rune = NUL
+        var next: Rune = NUL
         for (i in 0..length) {
             if (i - 1 >= 0) {
-                prev = chars[i - 1]
+                prev = Runes[i - 1]
             } else {
                 prev = NUL
             }
 
             if (i + 1 < length) {
-                next = chars[i + 1]
+                next = Runes[i + 1]
             } else {
                 next = NUL
             }
-            if (chars[i] == singleLevelWildcardChar) {
-                // prev and next can be only '/' or none
-                if (prev != topicLevelSeparatorChar && prev != NUL || next != topicLevelSeparatorChar && next != NUL) {
+            if (Runes[i] == singleLevelWildcardRune) {
+                // prev and next can be only r'/' or none
+                if (prev != topicLevelSeparatorRune && prev != NUL || next != topicLevelSeparatorRune && next != NUL) {
                     throw IllegalArgumentException(
                         "Invalid usage of single-level wildcard in topic string '${topicString}'!")
                 }
@@ -210,7 +210,7 @@ public class MqttTopic {
         }
 
         while (filterPos < filterLen && topicPos < topicLen) {
-            if (topicFilterRune[filterPos] == '#') {
+            if (topicFilterRune[filterPos] == r'#') {
                 /*
                  * next 'if' will break when topicFilter = topic/# and topicName topic/A/,
                  * but they are matched
@@ -220,18 +220,18 @@ public class MqttTopic {
                 break;
             }
 
-            if (topicNameRune[topicPos] == '/' && topicFilterRune[filterPos] != '/') {
+            if (topicNameRune[topicPos] == r'/' && topicFilterRune[filterPos] != r'/') {
                 break
             }
 
-            if (topicFilterRune[filterPos] != '+' && topicFilterRune[filterPos] != '#' && topicFilterRune[filterPos] !=
-                topicNameRune[topicPos]) {
+            if (topicFilterRune[filterPos] != r'+' && topicFilterRune[filterPos] != r'#' &&
+                topicFilterRune[filterPos] != topicNameRune[topicPos]) {
                 break
             }
 
-            if (topicFilterRune[filterPos] == '+') { // skip until we meet the next separator, or end of string
+            if (topicFilterRune[filterPos] == r'+') { // skip until we meet the next separator, or end of string
                 var nextpos: Int64 = topicPos + 1
-                while (nextpos < topicLen && topicNameRune[nextpos] != '/') {
+                while (nextpos < topicLen && topicNameRune[nextpos] != r'/') {
                     topicPos++
                     nextpos = topicPos + 1
                 }
@@ -244,7 +244,7 @@ public class MqttTopic {
             return true
         } else {
             if ((filterLen - filterPos > 0) && (topicPos == topicLen)) {
-                if (topicNameRune[topicPos - 1] == '/' && topicFilterRune[filterPos] == '#') {
+                if (topicNameRune[topicPos - 1] == r'/' && topicFilterRune[filterPos] == r'#') {
                     return true
                 }
 

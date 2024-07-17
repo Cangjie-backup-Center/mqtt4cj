@@ -1,22 +1,24 @@
-// EXEC: cjc %import-path %L %l %f
+// EXEC: cjc %import-path %L %l %f --test
 // EXEC: ./main
-from mqtt4cj import mqttv3.*
-from std import unittest.*
-from std import unittest.testmacro.*
-from std import io.*
+public import mqtt4cj.mqttv3.*
+public import std.unittest.*
+import std.unittest.testmacro.*
+public import std.io.*
 
+/*
 main(): Int64 {
     let tester = Tester()
     tester.execute()
     tester.printResult()
     tester.getTestInfo().errorCount + tester.getTestInfo().failedCount
 }
+*/
 
 @Test
 public class Tester {
     @TestCase
     func t1(): Unit {
-        let msg = MqttMessage(b"asd")
+        let msg = MqttMessage("asd".toArray())
         let mqttPublish = MqttPublish("mymsg", msg)
         mqttPublish.setMessageId(125)
         mqttPublish.setDuplicate(true)
@@ -42,7 +44,7 @@ public class Tester {
     }
     @TestCase
     func t2(): Unit {
-        let mqttPublish = MqttPublish(1, b"\u{0}\u{3}asd")
+        let mqttPublish = MqttPublish(1, "\u{0}\u{3}asd".toArray())
         mqttPublish.setMessageId(125)
         mqttPublish.setDuplicate(true)
 
@@ -68,14 +70,14 @@ public class Tester {
     @TestCase
     func t3(): Unit {
         println(0b11 >> 1 & 0x03)
-        let mqttPublish = MqttPublish(8, b"\u{0}\u{3}asd")
+        let mqttPublish = MqttPublish(8, "\u{0}\u{3}asd".toArray())
         @PowerAssert(mqttPublish.getMessage().getQos() == 0)
         @PowerAssert(mqttPublish.getMessage().isRetained() == false)
         @PowerAssert(mqttPublish.getMessage().isDuplicate() == true)
         @PowerAssert(mqttPublish.getMessage().getPayload() == [])
         @PowerAssert(mqttPublish.getMessageId() == 0)
         @PowerAssert(mqttPublish.getTopicName() == "asd")
-        let mqttPublish2 = MqttPublish(0b11, b"\u{0}\u{3}asd\u{0}\u{9}abc")
+        let mqttPublish2 = MqttPublish(0b11, "\u{0}\u{3}asd\u{0}\u{9}abc".toArray())
         @PowerAssert(mqttPublish2.getMessage().getQos() == 1)
         @PowerAssert(mqttPublish2.getMessage().isRetained() == true)
         @PowerAssert(mqttPublish2.getMessage().isDuplicate() == false)

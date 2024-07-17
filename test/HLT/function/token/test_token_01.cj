@@ -1,7 +1,7 @@
 // 3rd_party_lib:mqtt4cj/build/release/mqtt4cj
 // 3rd_party_lib_ohos:mqtt4cj/build/aarch64-linux-ohos/release/mqtt4cj
-from mqtt4cj import mqttv3.*
-from std import time.*
+public import mqtt4cj.mqttv3.*
+public import std.time.*
 
 @Test
 public class Tester {
@@ -52,7 +52,7 @@ public class Tester {
 
         @PowerAssert(token.getClient().isNone())
 
-        let msg: MqttMessage = MqttMessage(b"message-payload")
+        let msg: MqttMessage = MqttMessage("message-payload".toArray())
         token.setMessage(msg)
         @PowerAssert(token.getMessage().getOrThrow().toString() == "message-payload")
 

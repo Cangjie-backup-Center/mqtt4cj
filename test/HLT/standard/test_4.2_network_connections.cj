@@ -1,22 +1,24 @@
-// EXEC: cjc %import-path %L %l %f 
+// EXEC: cjc %import-path %L %l %f  --test
 // EXEC: ./main
-from mqtt4cj import mqttv3.*
-from std import unittest.*
-from std import unittest.testmacro.*
-from std import time.*
-from std import collection.*
-from std import io.*
-from std import math.*
-from std import sync.*
-from std import socket.*
-from std import console.*
+public import mqtt4cj.mqttv3.*
+public import std.unittest.*
+import std.unittest.testmacro.*
+public import std.time.*
+public import std.collection.*
+public import std.io.*
+public import std.math.*
+public import std.sync.*
+public import std.socket.*
+public import std.console.*
 
+/*
 main(): Int64 {
     let tester = networkconnection()
     tester.execute()
     tester.printResult()
     tester.getTestInfo().errorCount + tester.getTestInfo().failedCount
 }
+*/
 
 @Test
 public class networkconnection {

@@ -1,7 +1,7 @@
 /*
- * @Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
+ * @Copyright (c) Huawei Technologies Co., Ltd. 2023-2024. All rights reserved.
  */
-package mqttv3
+package mqtt4cj.mqttv3
 
 /**
  * Implementors of this interface will be notified when an asynchronous action completes.
@@ -140,7 +140,7 @@ class ConnectActionListener <: IMqttActionListener {
             if (originalMqttVersion == MqttConnectOptions.MQTT_VERSION_DEFAULT) {
                 connOptions.setMqttVersion(MqttConnectOptions.MQTT_VERSION_DEFAULT)
             }
-            let ex: MqttException = (exception as MqttException).getOrDefault { => MqttException(exception)}
+            let ex: MqttException = (exception as MqttException).getOrDefault {=> MqttException(exception)}
             userToken.internalTok.markComplete(None, ex)
             userToken.internalTok.notifyComplete()
             userToken.internalTok.setClient(this.client)

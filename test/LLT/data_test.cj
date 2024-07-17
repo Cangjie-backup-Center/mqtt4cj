@@ -1,13 +1,13 @@
 // EXEC: cjc %import-path %L %l %f
 // EXEC: ./main
-from mqtt4cj import mqttv3.*
-from std import log.*
-from std import unittest.*
-from std import unittest.testmacro.*
-from std import io.*
-from encoding import hex.*
-from std import convert.*
-from encoding import base64.*
+public import mqtt4cj.mqttv3.*
+public import std.log.*
+public import std.unittest.*
+import std.unittest.testmacro.*
+public import std.io.*
+public import encoding.hex.*
+public import std.convert.*
+public import encoding.base64.*
 
 main(): Int64 {
     let test = dataTest()

@@ -1,7 +1,7 @@
 // 3rd_party_lib:mqtt4cj/build/release/mqtt4cj
 // 3rd_party_lib_ohos:mqtt4cj/build/aarch64-linux-ohos/release/mqtt4cj
-from mqtt4cj import mqttv3.*
-from std import fs.*
+public import mqtt4cj.mqttv3.*
+public import std.fs.*
 
 @Test
 public class Tester {
@@ -187,10 +187,10 @@ public class Tester {
     public func FilePersistenceTest7(): Unit {
         Directory.create("1-1")
         let file = File.create("1-1/key.msg.bup")
-        file.write(b"asd")
+        file.write("asd".toArray())
         let fil = MqttDefaultFilePersistence()
         fil.open("1", "1")
-        @Assert(fil.get("key").getHeaderBytes(), b"asd")
+        @Assert(fil.get("key").getHeaderBytes(), "asd".toArray())
     }
 
     @TestCase

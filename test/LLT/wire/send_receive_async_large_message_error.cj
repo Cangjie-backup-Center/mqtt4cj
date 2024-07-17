@@ -1,12 +1,12 @@
 // EXEC: cjc %import-path %L %l %f
 // EXEC: ./main
-from mqtt4cj import mqttv3.*
-from std import unittest.*
-from std import unittest.testmacro.*
-from std import time.*
-from std import collection.*
-from std import sync.*
-from std import socket.*
+public import mqtt4cj.mqttv3.*
+public import std.unittest.*
+import std.unittest.testmacro.*
+public import std.time.*
+public import std.collection.*
+public import std.sync.*
+public import std.socket.*
 
 // let serverURI = "ws://127.0.0.1:8083/mqtt"
 let serverURI = "ws://broker.emqx.io:8083/mqtt"
@@ -105,12 +105,12 @@ public class Tester {
             subToken.waitForCompletion()
 
             // for (i in 0..tokenCount) {
-            //     var pubToken: IMqttDeliveryToken = mqttClient.publish(topicFilter, b"message", 0, false, None, None)
+            //     var pubToken: IMqttDeliveryToken = mqttClient.publish(topicFilter, "message".toArray(), 0, false, None, None)
             //     pubTokens.append(pubToken)
             // }
 
             let initElement_sub = {
-                a: Int64 => return mqttClient.publish(topicFilter, b"message", 0, false, None, None)
+                a: Int64 => return mqttClient.publish(topicFilter, "message".toArray(), 0, false, None, None)
             }
             var pubTokens = Array<IMqttDeliveryToken>(tokenCount, initElement_sub)
             sleep(Duration.millisecond * 10000)

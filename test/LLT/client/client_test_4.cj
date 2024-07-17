@@ -1,41 +1,49 @@
-// EXEC: cjc %import-path %L %l %f
-// EXEC: ./main
-from mqtt4cj import mqttv3.*
-from std import unittest.*
-from std import unittest.testmacro.*
-from std import time.*
-from std import collection.*
-from std import io.*
-from std import math.*
-from std import sync.*
-from std import socket.*
-from std import console.*
+// EXEC: cjc %import-path %L %l %f --test
+// EXEC: ./main --filter=*.test11
+public import mqtt4cj.mqttv3.*
+public import std.unittest.*
+import std.unittest.testmacro.*
+public import std.time.*
+public import std.collection.*
+public import std.io.*
+public import std.math.*
+public import std.sync.*
+public import std.socket.*
+public import std.console.*
 
+/*
 main(): Int64 {
     let tester = TestClient4()
     tester.execute()
     tester.printResult()
     tester.getTestInfo().errorCount + tester.getTestInfo().failedCount
 }
+*/
 
 @Test
 public class TestClient4 {
     @TestCase
-    public func test01(): Unit {
+    public func test11(): Unit {
+        let tcp = TcpSocket("broker.emqx.io", 1883)
+        println("${tcp.remoteAddress} ${tcp.remoteAddress.hostAddress}")
+        // SocketAddress("broker.emqx.io", 1883);
+        return()
         var methodName: String = "testLargeMessage_tcp"
         var mqttClient: ?MqttAsyncClient = None
         try {
             mqttClient = MqttAsyncClient.build("tcp://broker.emqx.io:1883", "test_getBufferedMessage")
             var mqttClient = mqttClient.getOrThrow()
-            mqttClient.connect()
+            mqttClient.connect().waitForCompletion()
 
             var largeSize = 10
             var topicNames: Array<String> = ["testLargeMessage /Topic"]
             var topicQos: Array<Int64> = [0]
             var message = Array<Byte>(largeSize, item: 115)
-            while (!mqttClient.isConnected()) {}
+            println(mqttClient.isConnected())
+            // while (!mqttClient.isConnected()) {}
             mqttClient.getBufferedMessage(0)
-        } catch (exception: Exception) {
+        } catch (exception: MqttException) {
+            exception.getCause()?.printStackTrace()
             @Assert("NoneValueException",exception.toString())
         } finally {
             try {

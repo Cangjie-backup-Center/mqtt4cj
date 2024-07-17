@@ -8,7 +8,7 @@ class WssTester {
         let netModule = fatory.createNetworkModule(URL.parse("wss://127.0.0.1:${wssport}/wss"), opt, "clientId1")
         netModule.start()
         let input = netModule.getOutputStream()
-        input.write(b"this is a wss msg")
+        input.write("this is a wss msg".toArray())
         input.flush()
         let output = netModule.getInputStream()
         let buf = Array<Byte>(1024, item: 0)

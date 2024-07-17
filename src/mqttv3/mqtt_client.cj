@@ -1,7 +1,7 @@
 /*
- * @Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
+ * @Copyright (c) Huawei Technologies Co., Ltd. 2023-2024. All rights reserved.
  */
-package mqttv3
+package mqtt4cj.mqttv3
 
 public interface IMqttClient <: Resource {
     func connect(): Unit
@@ -104,7 +104,7 @@ public class MqttClient <: IMqttClient {
      *     ssl://localhost:8883
      * If the port is not specified, it will default to 1883 for tcp://" URIs, and 8883 for ssl:// URIs.
      *
-     * A client identifier clientId must be specified and be less that 65535 characters.
+     * A client identifier clientId must be specified and be less that 65535 Runeacters.
      * It must be unique across all clients connecting to the same server.
      * The clientId is used by the server to store data related to the client,
      * hence it is important that the clientId remain the same when connecting
@@ -133,7 +133,7 @@ public class MqttClient <: IMqttClient {
      *                    default persistence mechanism is used
      * @throws IllegalArgumentException if the URI does not start with
      *                                  "tcp://", "ssl://" or "local://"
-     * @throws IllegalArgumentException if the clientId is None or is greater than 65535 characters in size
+     * @throws IllegalArgumentException if the clientId is None or is greater than 65535 Runeacters in size
      * @throws MqttException            if any other problem was encountered
      */
     public init(serverURI: String, clientId: String, persistence: MqttClientPersistence) {
@@ -328,7 +328,8 @@ public class MqttClient <: IMqttClient {
      * @param messageListeners - ?Array<?IMqttMessageListener>
      * @throws MqttException
      */
-    public func subscribe(topicFilters: Array<String>, qos: Array<Int64>, messageListeners: ?Array<?IMqttMessageListener>): Unit {
+    public func subscribe(topicFilters: Array<String>, qos: Array<Int64>,
+        messageListeners: ?Array<?IMqttMessageListener>): Unit {
         let tok: IMqttToken = aClient.subscribe(topicFilters, qos, None, None, messageListeners)
         tok.waitForCompletion(getTimeToWait())
         let grantedQos: Array<Int64> = tok.getGrantedQos()

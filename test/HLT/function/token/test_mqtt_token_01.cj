@@ -1,7 +1,7 @@
 // 3rd_party_lib:mqtt4cj/build/release/mqtt4cj
 // 3rd_party_lib_ohos:mqtt4cj/build/aarch64-linux-ohos/release/mqtt4cj
-from mqtt4cj import mqttv3.*
-from std import time.*
+public import mqtt4cj.mqttv3.*
+public import std.time.*
 
 @Test
 public class Tester {
@@ -37,7 +37,7 @@ public class Tester {
     @TestCase
     public func t4(): Unit {
         let tokon1 = MqttDeliveryToken("clientid2")
-        let arr = b"asd"
+        let arr = "asd".toArray()
         tokon1.internalTok.setMessage(MqttMessage(arr))
         @PowerAssert(tokon1.getMessage().getOrThrow().getPayload() == arr)
         // @PowerAssert(refEq(tokon1.getMessage(), arr) == false)

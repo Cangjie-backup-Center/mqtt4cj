@@ -1,7 +1,7 @@
 /*
- * @Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
+ * @Copyright (c) Huawei Technologies Co., Ltd. 2023-2024. All rights reserved.
  */
-package mqttv3
+package mqtt4cj.mqttv3
 
 public interface Logger {
     static prop OFF: Int64 {
@@ -122,7 +122,7 @@ public class MqttLogger <: Logger {
     }
 
     /**
-     * 
+     *
      * @param logMsgCatalog  The resource bundle associated with this logger
      * @param loggerID            The suffix for the loggerName (will be appeneded to org.eclipse.paho.client.mqttv3
      * @param resourceContext    A context for the logger e.g. clientID or appName...
@@ -149,7 +149,7 @@ public class MqttLogger <: Logger {
      * Check if a message of the given level would actually be logged by this
      * logger. This check is based on the Loggers effective level, which may be
      * inherited from its parent.
-     * 
+     *
      * @param level
      *            a message logging level.
      * @return true if the given message level is currently being logged.
@@ -549,7 +549,7 @@ public class MqttLogger <: Logger {
 
     /**
      * Format a log message without causing it to be written to the log.
-     * 
+     *
      * @param msg
      *            The key in the message localization catalog for the message or
      *            the actual message itself. During formatting, if the logger
@@ -574,7 +574,7 @@ public class MqttLogger <: Logger {
 }
 
 let LOG_LEVEL = {
-     => try {
+    => try {
         MqttLogger.mapJULLevel(Int64.parse(getEnv("LOGLEVEL") ?? "4"))
     } catch (_) {
         INFO
@@ -583,15 +583,14 @@ let LOG_LEVEL = {
 
 public class LoggerFactory {
     private static let CLASS_NAME: String = "LoggerFactory"
-    private static var overrideloggerClassName: String = ""
-    private static var MqttLoggerClassName: String = "MqttLogger"
+    // private static var MqttLoggerClassName: String = "MqttLogger"
 
     /**
-     * Find or create a logger for a named package/class. 
-     * If a logger has already been created with the given name 
+     * Find or create a logger for a named package/class.
+     * If a logger has already been created with the given name
      * it is returned. Otherwise a new logger is created. By default a logger
      * that uses java.util.logging will be returned.
-     * 
+     *
      * @param messageCatalogName the resource bundle containing the logging messages.
      * @param loggerID  unique name to identify this logger.
      * @return a suitable Logger.

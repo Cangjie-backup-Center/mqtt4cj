@@ -7,7 +7,7 @@ class WsTester {
             "clientId1")
         netModule.start()
         let input = netModule.getOutputStream()
-        input.write(b"this is a ws msg")
+        input.write("this is a ws msg".toArray())
         input.flush()
         let output = netModule.getInputStream()
         let buf = Array<Byte>(1024, item: 0)
@@ -15,7 +15,7 @@ class WsTester {
         let size = output.read(buf)
         println(String.fromUtf8(buf[..size]))
         
-        input.write(b"this is a ws msg2")
+        input.write("this is a ws msg2".toArray())
         input.flush()
         sleep(Duration.second * 1)
         let len = output.read(buf)

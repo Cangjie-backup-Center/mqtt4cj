@@ -1,14 +1,12 @@
 /*
- * @Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
+ * @Copyright (c) Huawei Technologies Co., Ltd. 2023-2024. All rights reserved.
  */
-package mqttv3
+package mqtt4cj.mqttv3
 
 /**
  * Thrown if an error occurs communicating with the server.
  */
 public open class MqttException <: Exception {
-    private static let serialVersionUID: Int64 = 300
-
     /**
      * Client encountered an exception.  Use the #getCause()
      * method to get the underlying reason.
@@ -228,8 +226,6 @@ public open class MqttException <: Exception {
  * interface if there is a problem reading or writing persistent data.
  */
 public class MqttPersistenceException <: MqttException {
-    private static let serialVersionUID: Int64 = 300
-
     /** Persistence is already being used by another client. */
     public static let REASON_CODE_PERSISTENCE_IN_USE: Int64 = 32200
 
@@ -274,8 +270,6 @@ public class MqttPersistenceException <: MqttException {
  * if there is a problem with the security configuration.
  */
 public class MqttSecurityException <: MqttException {
-    private static let serialVersionUID: Int64 = 300
-
     /**
      * Constructs a new MqttSecurityException with the specified code
      * as the underlying reason.
