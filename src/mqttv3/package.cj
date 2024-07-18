@@ -1,36 +1,36 @@
 /*
- * @Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
+ * @Copyright (c) Huawei Technologies Co., Ltd. 2023-2024. All rights reserved.
  */
-package mqttv3
+package mqtt4cj.mqttv3
 
-from crypto import crypto.{SecureRandom}
-from crypto import digest.*
-from encoding import base64.{fromBase64String, toBase64String}
-from encoding import hex.{toHexString}
-from encoding import url.{URL, UrlSyntaxException}
-from net import http.{ClientBuilder, HttpHeaders, WebSocket, WebSocketFrame, WebSocketFrameType}
-from net import tls.{CertificateVerifyMode, TlsClientConfig, TlsSocket}
-from std import collection.{ArrayList, HashMap, HashSet, Map, EquatableCollection, HashMapIterator}
-from std import collection.{concat, collectArray, collectHashMap, filter, forEach, map, skip}
-from std import collection.concurrent.{ConcurrentHashMap, NonBlockingQueue}
-from std import convert.{Parsable}
-from std import crypto.digest.*
-from std import fs.{Directory, File, FileInfo, Path, OpenOption}
-from std import format.{Formatter}
-from std import io.{ByteArrayStream, InputStream, IOException, IOStream, OutputStream, BufferedOutputStream}
-from std import log.*
-from std import math.{MathExtension, max, min}
-from std import objectpool.{ObjectPool}
-from std import os.{getEnv}
-from std import os.process.*
-from std import regex.{Regex}
-from std import socket.{StreamingSocket, TcpSocket, SocketException, SocketTimeoutException}
-from std import sync.{AtomicInt64, IllegalSynchronizationStateException, Monitor, ReentrantMutex, Timer, Semaphore, 
+internal import crypto.crypto.{SecureRandom}
+internal import crypto.digest.*
+internal import encoding.base64.{fromBase64String, toBase64String}
+internal import encoding.hex.{toHexString}
+internal import encoding.url.{URL, UrlSyntaxException}
+internal import net.http.{ClientBuilder, HttpHeaders, WebSocket, WebSocketFrame, WebSocketFrameType}
+internal import net.tls.{CertificateVerifyMode, TlsClientConfig, TlsSocket}
+internal import std.collection.{ArrayList, HashMap, HashSet, Map, EquatableCollection, HashMapIterator}
+internal import std.collection.{concat, collectArray, collectHashMap, filter, forEach, map, skip}
+internal import std.collection.concurrent.{ConcurrentHashMap, NonBlockingQueue}
+internal import std.convert.{Parsable}
+internal import std.crypto.digest.*
+internal import std.fs.{Directory, File, FileInfo, Path, OpenOption}
+internal import std.format.{Formatter}
+internal import std.io.{ByteArrayStream, InputStream, IOException, IOStream, OutputStream, BufferedOutputStream}
+internal import std.log.*
+internal import std.math.{MathExtension, max, min}
+internal import std.objectpool.{ObjectPool}
+internal import std.os.{getEnv}
+internal import std.os.process.*
+internal import std.regex.{Regex}
+internal import std.socket.{StreamingSocket, TcpSocket, SocketException, SocketTimeoutException, SocketAddress}
+internal import std.sync.{AtomicInt64, IllegalSynchronizationStateException, Monitor, ReentrantMutex, Timer, Semaphore, 
     sleep}
-from std import time.{Duration, DateTime}
-from std import unicode.{UnicodeExtension}
+internal import std.time.{Duration, DateTime}
+internal import std.unicode.{UnicodeExtension}
 
-extend Option<T> {
+extend<T> Option<T> {
     operator func ()(): T {
         this.getOrThrow()
     }
@@ -43,6 +43,7 @@ func readOneByte(input: InputStream, arr: Array<Byte>): Byte {
     }
     arr[0]
 }
+
 func readUInt16(input: InputStream): Int64 {
     let shortArray: Array<UInt8> = [0u8, 0u8]
     let num: Int64 = input.read(shortArray[..2])
@@ -66,13 +67,11 @@ func byte2Int64(arr: Array<UInt8>): Array<Int64> {
 }
 
 let LOGGER = LoggerFactory.getLogger(MQTT_CLIENT_MSG_CAT, "Global")
-
 let EMPTY_BYTE_ARRAY: Array<Byte> = []
 
 extend Thread {
     operator func ==(that: Thread): Bool {
-        this.id == that.id
-        this.name == that.name
+        this.id == that.id && this.name == that.name
     }
     operator func !=(that: Thread): Bool {
         !(this == that)
@@ -94,7 +93,7 @@ func toString(any: Any, isNone!: Bool = false, objName!: String = "Any", secure!
     }
 }
 
-extend NonBlockingQueue<T> {
+extend<T> NonBlockingQueue<T> {
     func clear(): Unit {
         while (this.size > 0) {
             this.dequeue()
@@ -102,7 +101,7 @@ extend NonBlockingQueue<T> {
     }
 }
 
-extend ConcurrentHashMap<K, V> {
+extend<K, V> ConcurrentHashMap<K, V> {
     func clear(): Unit {
         for ((k, _) in this) {
             this.remove(k)

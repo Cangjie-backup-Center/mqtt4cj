@@ -1,9 +1,9 @@
 // 3rd_party_lib:mqtt4cj/build/release/mqtt4cj
 // 3rd_party_lib_ohos:mqtt4cj/build/aarch64-linux-ohos/release/mqtt4cj
-from mqtt4cj import mqttv3.*
-from std import time.*
-from std import collection.*
-from std import sync.*
+public import mqtt4cj.mqttv3.*
+public import std.time.*
+public import std.collection.*
+public import std.sync.*
 
 let serverURI = "ws://broker.emqx.io:8083/mqtt"
 
@@ -13,7 +13,7 @@ public class Tester {
     func t1(): Unit {
         let mqttClient = MqttClient(serverURI, "PublishT1")
         mqttClient.connect()
-        let message =  MqttMessage(b"do one thing")
+        let message =  MqttMessage("do one thing".toArray())
         sleep(500 * Duration.millisecond)
         mqttClient.publish("id", message)
         mqttClient.disconnect()
@@ -30,7 +30,7 @@ public class Tester {
     func t2(): Unit {
         let mqttClient = MqttClient(serverURI, "PublishT2")
         mqttClient.connect()
-        let message =  MqttMessage(b"do one thing")
+        let message =  MqttMessage("do one thing".toArray())
         sleep(500 * Duration.millisecond)
         mqttClient.publish("id", message)
         var token: Array<IMqttDeliveryToken> = mqttClient.getPendingDeliveryTokens()

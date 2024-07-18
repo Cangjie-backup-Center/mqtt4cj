@@ -1,22 +1,24 @@
-// EXEC: cjc %import-path %L %l %f
+// EXEC: cjc %import-path %L %l %f --test
 // EXEC: ./main
-from mqtt4cj import mqttv3.*
-from std import unittest.*
-from std import unittest.testmacro.*
-from std import io.*
+public import mqtt4cj.mqttv3.*
+public import std.unittest.*
+import std.unittest.testmacro.*
+public import std.io.*
 
+/*
 main(): Int64 {
     let tester = Tester()
     tester.execute()
     tester.printResult()
     tester.getTestInfo().errorCount + tester.getTestInfo().failedCount
 }
+*/
 
 @Test
 public class Tester {
     @TestCase
     func t1(): Unit {
-        let msg = MqttMessage(b"asd")
+        let msg = MqttMessage("asd".toArray())
         msg.setQos(1)
         let mqttPublish = MqttPublish("mymsg", msg)
         mqttPublish.setMessageId(125)
@@ -49,7 +51,7 @@ public class Tester {
     }
     @TestCase
     func t2(): Unit {
-        let msg = MqttMessage(b"asd")
+        let msg = MqttMessage("asd".toArray())
         let mqttPubRel = MqttPubRel([0,33])
 
         mqttPubRel.setMessageId(125)

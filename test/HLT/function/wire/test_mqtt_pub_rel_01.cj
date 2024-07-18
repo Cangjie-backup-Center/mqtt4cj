@@ -1,13 +1,13 @@
 // 3rd_party_lib:mqtt4cj/build/release/mqtt4cj
 // 3rd_party_lib_ohos:mqtt4cj/build/aarch64-linux-ohos/release/mqtt4cj
-from mqtt4cj import mqttv3.*
-from std import io.*
+public import mqtt4cj.mqttv3.*
+public import std.io.*
 
 @Test
 public class Tester {
     @TestCase
     func t1(): Unit {
-        let msg = MqttMessage(b"asd")
+        let msg = MqttMessage("asd".toArray())
         msg.setQos(1)
         let mqttPublish = MqttPublish("mymsg", msg)
         mqttPublish.setMessageId(125)
@@ -40,7 +40,7 @@ public class Tester {
     }
     @TestCase
     func t2(): Unit {
-        let msg = MqttMessage(b"asd")
+        let msg = MqttMessage("asd".toArray())
         let mqttPubRel = MqttPubRel([0,33])
 
         mqttPubRel.setMessageId(125)

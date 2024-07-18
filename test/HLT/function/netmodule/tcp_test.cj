@@ -10,7 +10,7 @@ class TcpTester {
         )
         netModule.start()
         let input = netModule.getOutputStream()
-        input.write(b"this is a tcp msg")
+        input.write("this is a tcp msg".toArray())
         input.flush()
         let output = netModule.getInputStream()
         let buf = Array<Byte>(1024, item: 0)

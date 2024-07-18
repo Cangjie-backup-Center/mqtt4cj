@@ -1,16 +1,18 @@
-// EXEC: cjc %import-path %L %l %f
+// EXEC: cjc %import-path %L %l %f --test
 // EXEC: ./main
-from mqtt4cj import mqttv3.*
-from std import unittest.*
-from std import unittest.testmacro.*
-from std import fs.*
+public import mqtt4cj.mqttv3.*
+public import std.unittest.*
+import std.unittest.testmacro.*
+public import std.fs.*
 
+/*
 main(): Int64 {
     let tester = Tester()
     tester.execute()
     tester.printResult()
     tester.getTestInfo().errorCount + tester.getTestInfo().failedCount
 }
+*/
 
 @Test
 public class Tester {
@@ -196,10 +198,10 @@ public class Tester {
     public func FilePersistenceTest7(): Unit {
         Directory.create("1-1")
         let file = File.create("1-1/key.msg.bup")
-        file.write(b"asd")
+        file.write("asd".toArray())
         let fil = MqttDefaultFilePersistence()
         fil.open("1", "1")
-        @Assert(fil.get("key").getHeaderBytes(), b"asd")
+        @Assert(fil.get("key").getHeaderBytes(), "asd".toArray())
     }
 
     @TestCase

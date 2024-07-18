@@ -1,7 +1,7 @@
 /*
- * @Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
+ * @Copyright (c) Huawei Technologies Co., Ltd. 2023-2024. All rights reserved.
  */
-package mqttv3
+package mqtt4cj.mqttv3
 
 /**
  * Bridge between Receiver and the external API.
@@ -66,7 +66,7 @@ class CommsCallback {
 
                 target_state = CallbackState.RUNNING
                 current_state = CallbackState.RUNNING
-                let future = spawn { => this.run()}
+                let future = spawn {=> this.run()}
                 callbackFuture = future
                 callbackThread = future.thread
             }

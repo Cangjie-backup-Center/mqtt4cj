@@ -1,11 +1,11 @@
 // EXEC: cjc %import-path %L %l %f 
 // EXEC: ./main
-from mqtt4cj import mqttv3.*
-from std import unittest.*
-from std import unittest.testmacro.*
-from std import time.*
-from std import sync.*
-from std import collection.*
+public import mqtt4cj.mqttv3.*
+public import std.unittest.*
+import std.unittest.testmacro.*
+public import std.time.*
+public import std.sync.*
+public import std.collection.*
 
 let myListener: listener = listener()
 let myOnPublish: onPublish = onPublish()
@@ -27,13 +27,13 @@ public class Tester {
             var mqttClient: MqttAsyncClient = MqttAsyncClient.build("ws://127.0.0.1:8083/mqtt", "clientId")
             var mqttConnectOptions: MqttConnectOptions = MqttConnectOptions()
             mqttConnectOptions.setUserName("xx")
-            var userpass = Array<Rune>(['f', 'a', 'k', 'e', 'r'])
+            var userpass = Array<Rune>([r'f', r'a', r'k', r'e', r'r'])
             mqttConnectOptions.setPassword(userpass)
 
             let connectToken = mqttClient.connect(mqttConnectOptions, None, None)
             connectToken.waitForCompletion()
 
-            let pubToken = mqttClient.publish("id_89_6361091", b"sss", 1, false, None, None)
+            let pubToken = mqttClient.publish("id_89_6361091", "sss".toArray(), 1, false, None, None)
             pubToken.waitForCompletion()
 
             let disconnectToken = mqttClient.disconnect(None, None)
@@ -87,7 +87,7 @@ class onSubscribe <: IMqttActionListener {
     public func onSuccess(token: IMqttToken): Unit {
         println("onSubscribe: onSuccess")
         try {
-            let conToken = token.getClient().getOrThrow().publish("id_89_6361091", b"my data556", 2, false, None,
+            let conToken = token.getClient().getOrThrow().publish("id_89_6361091", "my data556".toArray(), 2, false, None,
                 myOnPublish)
             conToken.waitForCompletion()
         } catch (exception: Exception) {

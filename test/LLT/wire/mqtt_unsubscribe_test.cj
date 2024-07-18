@@ -1,16 +1,18 @@
-// EXEC: cjc %import-path %L %l %f
+// EXEC: cjc %import-path %L %l %f --test
 // EXEC: ./main
-from mqtt4cj import mqttv3.*
-from std import unittest.*
-from std import unittest.testmacro.*
-from std import io.*
+public import mqtt4cj.mqttv3.*
+public import std.unittest.*
+import std.unittest.testmacro.*
+public import std.io.*
 
+/*
 main(): Int64 {
     let tester = Tester()
     tester.execute()
     tester.printResult()
     tester.getTestInfo().errorCount + tester.getTestInfo().failedCount
 }
+*/
 
 @Test
 public class Tester {
@@ -19,7 +21,7 @@ public class Tester {
         let arr = ByteArrayStream()
         arr.write(0, 156)
         arr.write(0, 3)
-        arr.write(b"asd")
+        arr.write("asd".toArray())
         let bytes = arr.bytes()
         println(bytes.size)
         let msg = MqttUnsubscribe(bytes)

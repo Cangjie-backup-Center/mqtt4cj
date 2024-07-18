@@ -1,12 +1,12 @@
 // 3rd_party_lib:mqtt4cj/build/release/mqtt4cj
 // 3rd_party_lib_ohos:mqtt4cj/build/aarch64-linux-ohos/release/mqtt4cj
-from mqtt4cj import mqttv3.*
-from std import fs.*
-from std import io.*
-from std import socket.*
-from net import tls.*
-from std import collection.HashMap
-from std import time.{Duration, DateTime}
+public import mqtt4cj.mqttv3.*
+public import std.fs.*
+public import std.io.*
+public import std.socket.*
+public import net.tls.*
+public import std.collection.HashMap
+public import std.time.{Duration, DateTime}
 
 @Test
 public class TestException {

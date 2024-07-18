@@ -1,9 +1,9 @@
 // 3rd_party_lib:mqtt4cj/build/release/mqtt4cj
 // 3rd_party_lib_ohos:mqtt4cj/build/aarch64-linux-ohos/release/mqtt4cj
-from mqtt4cj import mqttv3.*
-from std import time.*
-from std import collection.*
-from std import sync.*
+public import mqtt4cj.mqttv3.*
+public import std.time.*
+public import std.collection.*
+public import std.sync.*
 
 let serverURI = "ws://broker.emqx.io:8083/mqtt"
 
@@ -11,21 +11,21 @@ func CreatePublishWithQos0(methodName: String, topic: String) {
     let mqttClient = MqttClient(serverURI, methodName)
     mqttClient.connect()
     sleep(500 * Duration.millisecond)
-    mqttClient.publish(topic, b"do one thing0", 0, false)
+    mqttClient.publish(topic, "do one thing0".toArray(), 0, false)
 }
 
 func CreatePublishWithQos1(methodName: String, topic: String) {
     let mqttClient = MqttClient(serverURI, methodName)
     mqttClient.connect()
     sleep(500 * Duration.millisecond)
-    mqttClient.publish(topic, b"do one thing1", 1, false)
+    mqttClient.publish(topic, "do one thing1".toArray(), 1, false)
 }
 
 func CreatePublishWithQos2(methodName: String, topic: String) {
     let mqttClient = MqttClient(serverURI, methodName)
     mqttClient.connect()
     sleep(500 * Duration.millisecond)
-    mqttClient.publish(topic, b"do one thing2", 2, false)
+    mqttClient.publish(topic, "do one thing2".toArray(), 2, false)
 }
 
 @Test

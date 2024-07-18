@@ -1,23 +1,25 @@
-// EXEC: cjc %import-path %L %l %f
+// EXEC: cjc %import-path %L %l %f --test
 // EXEC: ./main
-from mqtt4cj import mqttv3.*
-from std import unittest.*
-from std import unittest.testmacro.*
-from std import fs.*
-from std import io.*
-from std import socket.*
-from net import tls.*
-from std import collection.*
-from std import sync.*
-from std import time.{Duration, DateTime}
-from std import console.*
+public import mqtt4cj.mqttv3.*
+public import std.unittest.*
+import std.unittest.testmacro.*
+public import std.fs.*
+public import std.io.*
+public import std.socket.*
+public import net.tls.*
+public import std.collection.*
+public import std.sync.*
+public import std.time.{Duration, DateTime}
+public import std.console.*
 
+/*
 main(): Int64 {
     let tester = TestClientstate()
     tester.execute()
     tester.printResult()
     tester.getTestInfo().errorCount + tester.getTestInfo().failedCount
 }
+*/
 
 @Test
 public class TestClientstate {
@@ -29,7 +31,7 @@ public class TestClientstate {
         var conn = MqttConnectOptions()
         var mp = MemoryPersistence()
         mp.open("", "")
-        let mqttPublish = MqttPublish(1, b"\u{0}\u{3}asd")
+        let mqttPublish = MqttPublish(1, "\u{0}\u{3}asd".toArray())
         mp.put("r-sads", mqttPublish)
         let comm = ClientComms.build(
             MqttAsyncClient.build("ws://broker.emqx.io:8083/mqtt", ""),
@@ -55,7 +57,7 @@ public class TestClientstate {
         var conn = MqttConnectOptions()
         var mp = MemoryPersistence()
         mp.open("", "")
-        let mqttPublish = MqttPublish(1, b"\u{0}\u{3}asd")
+        let mqttPublish = MqttPublish(1, "\u{0}\u{3}asd".toArray())
         mp.put("s-sads", mqttPublish)
         let comm = ClientComms.build(
             MqttAsyncClient.build("ws://broker.emqx.io:8083/mqtt", ""),
@@ -82,7 +84,7 @@ public class TestClientstate {
         var mp = MemoryPersistence()
         mp.open("", "")
         try {
-            let mqttPublish = MqttPublish(1, b"\u{0}\u{3}asd")
+            let mqttPublish = MqttPublish(1, "\u{0}\u{3}asd".toArray())
             mp.put("s-sads", testpre())
             let comm = ClientComms.build(
                 MqttAsyncClient.build("ws://broker.emqx.io:8083/mqtt", ""),
@@ -107,7 +109,7 @@ public class TestClientstate {
         var conn = MqttConnectOptions()
         var mp = MemoryPersistence()
         mp.open("", "")
-        let mqttPublish = MqttPublish(1, b"\u{0}\u{3}as111d")
+        let mqttPublish = MqttPublish(1, "\u{0}\u{3}as111d".toArray())
         mp.put("sb--saddas", testpre())
         try {
             let comm = ClientComms.build(
@@ -128,7 +130,7 @@ public class TestClientstate {
         var conn = MqttConnectOptions()
         var mp = MemoryPersistence()
         mp.open("", "")
-        let mqttPublish = MqttPublish(1, b"\u{0}\u{3}as111d")
+        let mqttPublish = MqttPublish(1, "\u{0}\u{3}as111d".toArray())
         mp.put("s--saddas", mqttPublish)
         try {
             let comm = ClientComms.build(
@@ -185,7 +187,7 @@ public class TestClientstate {
         var conn = MqttConnectOptions()
         var mp = MemoryPersistence()
         mp.open("", "")
-        let mqttPublish = MqttPublish(1, b"\u{0}\u{3}as111d")
+        let mqttPublish = MqttPublish(1, "\u{0}\u{3}as111d".toArray())
         mp.put("s--saddas", mqttPublish)
         try {
             let comm = ClientComms.build(

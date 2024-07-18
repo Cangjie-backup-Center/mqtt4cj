@@ -1,9 +1,9 @@
 // EXEC: cjc %import-path %L %l %f
 // EXEC: ./main
-from mqtt4cj import mqttv3.*
-from std import unittest.*
-from std import unittest.testmacro.*
-from std import io.*
+public import mqtt4cj.mqttv3.*
+public import std.unittest.*
+import std.unittest.testmacro.*
+public import std.io.*
 
 main(): Int64 {
     let tester = Tester()
@@ -41,7 +41,7 @@ public class Tester {
 
     @TestCase
     func t3(): Unit {
-        let msg = MqttMessage(b"asd")
+        let msg = MqttMessage("asd".toArray())
         let mqttPublish = MqttPublish("mymsg", msg)
         mqttPublish.setMessageId(125)
 

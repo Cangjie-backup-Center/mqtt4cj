@@ -1,11 +1,11 @@
-// EXEC: cjc %import-path %L %l %f 
+// EXEC: cjc %import-path %L %l %f  --test
 // EXEC: ./main
-from mqtt4cj import mqttv3.*
-from std import unittest.*
-from std import unittest.testmacro.*
-from std import time.*
-from std import collection.*
-from std import sync.*
+public import mqtt4cj.mqttv3.*
+public import std.unittest.*
+import std.unittest.testmacro.*
+public import std.time.*
+public import std.collection.*
+public import std.sync.*
 
 var testFinished = false
 var messageCount = 5
@@ -83,11 +83,11 @@ class onPublish <: IMqttActionListener {
             try {
                 count++
                 if (count < messageCount) {
-                    client.publish(topicFilter, b"my data", 2, false, None, myOnPublish)
+                    client.publish(topicFilter, "my data".toArray(), 2, false, None, myOnPublish)
                 } else {
                     let tokenToRemove1: IMqttDeliveryToken = client.publish(
                         topicFilter,
-                        b"might cancel",
+                        "might cancel".toArray(),
                         1,
                         false,
                         None,
@@ -99,7 +99,7 @@ class onPublish <: IMqttActionListener {
                     assert("already removed message (QoS1) shoudn't be removed", res1_2 == false)
                     let tokenToRemove2: IMqttDeliveryToken = client.publish(
                         topicFilter,
-                        b"might cancel",
+                        "might cancel".toArray(),
                         2,
                         false,
                         None,
@@ -139,7 +139,7 @@ class onSubscribe <: IMqttActionListener {
 
         if (testno == 1) {
             try {
-                token.getClient().getOrThrow().publish(topicFilter, b"my data", 2, false, myListener, myOnPublish)
+                token.getClient().getOrThrow().publish(topicFilter, "my data".toArray(), 2, false, myListener, myOnPublish)
             } catch (exception: Exception) {
                 info1("caught exception:${exception}")
                 error1("Failed:${methodName} exception=${exception}")
@@ -260,9 +260,11 @@ public class Tester {
     }
 }
 
+/*
 main(): Int64 {
     let tester = Tester()
     tester.execute()
     tester.printResult()
     tester.getTestInfo().errorCount + tester.getTestInfo().failedCount
 }
+*/

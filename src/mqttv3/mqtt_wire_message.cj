@@ -1,7 +1,7 @@
 /*
- * @Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
+ * @Copyright (c) Huawei Technologies Co., Ltd. 2023-2024. All rights reserved.
  */
-package mqttv3
+package mqtt4cj.mqttv3
 
 /**
  * countingInputStream
@@ -82,7 +82,7 @@ public abstract class MqttWireMessage <: ToString {
 
     /**
      * supply the payload bytes.
-     * 
+     *
      * @return The payload byte array
      * @throws MqttException
      *             if an exception occurs whilst getting the payload
@@ -107,7 +107,7 @@ public abstract class MqttWireMessage <: ToString {
 
     /**
      * Sets the MQTT message ID.
-     * 
+     *
      * @param msgId
      *            the MQTT message ID
      */
@@ -119,7 +119,7 @@ public abstract class MqttWireMessage <: ToString {
      * Returns a key associated with the message. For most message types this will
      * be unique. For connect, disconnect and ping only one message of this type is
      * allowed so a fixed key will be returned
-     * 
+     *
      * @return key a key associated with the message
      */
     public open func getKey(): String {
@@ -128,7 +128,7 @@ public abstract class MqttWireMessage <: ToString {
 
     /**
      * getHeader
-     * 
+     *
      * @return Array<UInt8>
      */
     public func getHeader(): Array<UInt8> {
@@ -265,7 +265,7 @@ public abstract class MqttWireMessage <: ToString {
 
     /**
      * Decodes an MQTT Multi-Byte Integer from the given stream.
-     * 
+     *
      * @param in
      *            the input stream
      * @return {@link MultiByteInteger}
@@ -289,8 +289,7 @@ public abstract class MqttWireMessage <: ToString {
         if (msgLength < 0 || msgLength > VARIABLE_BYTE_INT_MAX) {
             throw SocketTimeoutException(
                 "This property must be a number between 0 and " + VARIABLE_BYTE_INT_MAX.toString() + ". Read value was: " +
-                    msgLength.toString()
-            )
+                msgLength.toString())
         }
 
         return MultiByteInteger(msgLength, count)
@@ -318,8 +317,8 @@ public abstract class MqttWireMessage <: ToString {
      * and then written to the
      * DataOutputStream. @link{DataOutputStream#writeUFT(String)} should be no
      * longer used. @link{DataOutputStream#writeUFT(String)} does not correctly
-     * encode UTF-16 surrogate characters.
-     * 
+     * encode UTF-16 surrogate Runeacters.
+     *
      * @param dos
      *            The stream to write the encoded UTF-8 String to.
      * @param stringToEncode
@@ -345,8 +344,8 @@ public abstract class MqttWireMessage <: ToString {
      * Decodes a UTF-8 string from the DataInputStream
      * provided. @link(DataInoutStream#readUTF()) should be no longer used,
      * because @link(DataInoutStream#readUTF()) does not decode UTF-16 surrogate
-     * characters correctly.
-     * 
+     * Runeacters correctly.
+     *
      * @param input
      *            The input stream from which to read the encoded string
      * @return a decoded String from the DataInputStream
@@ -385,33 +384,33 @@ public abstract class MqttWireMessage <: ToString {
     }
 
     static func validateUTF8String(input: String): Unit {
-        var arr: Array<Char> = input.toRuneArray()
+        var arr: Array<Rune> = input.toRuneArray()
         var i: Int64 = 0
         while (i < arr.size) {
             var isBad: Bool = false
-            var c: Char = arr[i]
+            var c: Rune = arr[i]
             // Check for mismatched surrogates
-            if (c >= '\u{D800}' && c < '\u{D900}') { // c >= MIN_HIGH_SURROGATE && c < (MAX_HIGH_SURROGATE + 1);
+            if (c >= r'\u{D800}' && c < r'\u{D900}') { // c >= MIN_HIGH_SURROGATE && c < (MAX_HIGH_SURROGATE + 1);
                 i++
                 if (i == arr.size) {
                     isBad = true /* Trailing high surrogate */
                 } else {
-                    var c2: Char = arr[i]
-                    if (c2 >= '\u{DC00}' && c2 < '\u{E000}') { // c >= MIN_LOW_SURROGATE && c < (MAX_LOW_SURROGATE + 1)
+                    var c2: Rune = arr[i]
+                    if (c2 >= r'\u{DC00}' && c2 < r'\u{E000}') { // c >= MIN_LOW_SURROGATE && c < (MAX_LOW_SURROGATE + 1)
                         var ch: UInt32 = (((UInt32(c) & 0x3ff) << 10)) | (UInt32(c2) & 0x3ff)
                         if ((ch & 0xffff) == 0xffff || (ch & 0xffff) == 0xfffe) {
-                            isBad = true /* Noncharacter in base plane */
+                            isBad = true /* NonRuneacter in base plane */
                         }
                     } else {
                         isBad = true /* No low surrogate */
                     }
                 }
-            } else if (UInt32(c) <= 0x9F && (UInt32(c) >= 0x7F || (UInt32(c) >> 5 == 0)) || c >= '\u{DC00}' && c <
-                '\u{E000}' || UInt32(c) >= 0xfdd0 && (UInt32(c) <= 0xfddf || UInt32(c) >= 0xfffe)) {
+            } else if (UInt32(c) <= 0x9F && (UInt32(c) >= 0x7F || (UInt32(c) >> 5 == 0)) || c >= r'\u{DC00}' && c <
+                r'\u{E000}' || UInt32(c) >= 0xfdd0 && (UInt32(c) <= 0xfddf || UInt32(c) >= 0xfffe)) {
                 isBad = true
-            } // Control character : codePoint <= 0x9F && (codePoint >= 0x7F || (codePoint >>> 5 == 0))|| non-character in other nonbase plane 
+            } // Control Runeacter : codePoint <= 0x9F && (codePoint >= 0x7F || (codePoint >>> 5 == 0))|| non-Runeacter in other nonbase plane 
             if (isBad) {
-                throw IllegalArgumentException("Invalid UTF-8 char: ${c}")
+                throw IllegalArgumentException("Invalid UTF-8 Rune: ${c}")
             }
             i++
         }
@@ -675,7 +674,7 @@ public class MqttConnect <: MqttWireMessage {
 
     /**
      * supply the payload bytes.
-     * 
+     *
      * @return The payload byte array
      * @throws MqttException
      *             if an exception occurs whilst getting the payload
@@ -728,7 +727,7 @@ public class MqttUnsubscribe <: MqttWireMessage {
 
     /**
      * Constructs an MqttUnsubscribe
-     * 
+     *
      * @param names
      *            The topics to unsubscribe from
      */
@@ -740,7 +739,7 @@ public class MqttUnsubscribe <: MqttWireMessage {
 
     /**
      * Constructs an MqttUnsubscribe
-     * 
+     *
      * @param data
      *            Array<UInt8>
      */
@@ -802,7 +801,7 @@ public class MqttUnsubscribe <: MqttWireMessage {
 
     /**
      * supply the payload bytes.
-     * 
+     *
      * @return The payload byte array
      * @throws MqttException
      *             if an exception occurs whilst getting the payload
@@ -857,7 +856,7 @@ public class MqttSubscribe <: MqttWireMessage {
 
     /**
      * Constructor for an on the wire MQTT subscribe message
-     * 
+     *
      * @param names
      *            - one or more topics to subscribe to
      * @param qos
@@ -924,7 +923,7 @@ public class MqttSubscribe <: MqttWireMessage {
 
     /**
      * supply the payload bytes.
-     * 
+     *
      * @return The payload byte array
      * @throws MqttException
      *             if an exception occurs whilst getting the payload

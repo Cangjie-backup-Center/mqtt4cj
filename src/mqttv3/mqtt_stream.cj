@@ -1,7 +1,7 @@
 /*
- * @Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
+ * @Copyright (c) Huawei Technologies Co., Ltd. 2023-2024. All rights reserved.
  */
-package mqttv3
+package mqtt4cj.mqttv3
 
 /**
  * countingInputStream
@@ -156,7 +156,7 @@ class MqttOutputStream <: OutputStream {
         var offset: Int64 = 0
         var chunckSize: Int64 = 1024
         while (offset < pl.size) {
-            var length: Int64 = math.min(chunckSize, pl.size - offset)
+            var length: Int64 = min(chunckSize, pl.size - offset)
             outStream.write(pl[offset..offset + length])
             offset += chunckSize
             clientState?.notifySentBytes(length)

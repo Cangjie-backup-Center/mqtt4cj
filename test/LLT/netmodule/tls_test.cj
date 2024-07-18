@@ -1,5 +1,11 @@
+import std.unittest.testmacro.*
 @Test
 class TlsTester {
+    @BeforeAll
+    static func beforeAll(): Unit {
+        setupTlsServer()
+        println("tcp:${tcpport} tls:${tlsport} ws:${wsport} wss:${wssport}")
+    }
     @TestCase
     func t1() {
         let certPem = String.fromUtf8(File("./selfsign.crt", OpenOption.Open(true, false)).readToEnd())
@@ -15,7 +21,7 @@ class TlsTester {
         let netModule = fatory.createNetworkModule(URL.parse("tls://127.0.0.1:${tlsport}"), opt, "clientId1")
         netModule.start()
         let input = netModule.getOutputStream()
-        input.write(b"this is a tls msg")
+        input.write("this is a tls msg".toArray())
         input.flush()
         let output = netModule.getInputStream()
         let buf = Array<Byte>(1024, item: 0)
@@ -58,7 +64,7 @@ class TlsTester {
         let netModule = TLSNetworkModule(url,"",factory: {str:String=>TcpSocket("127.0.0.1",tlsport)},cfg:tlsClientConfig)
         try {
             netModule.start()
-        }catch (e:MqttException) {
+        }catch (e:Exception) {
             println(e.message)
         }
     }

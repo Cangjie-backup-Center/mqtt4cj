@@ -1,7 +1,7 @@
 /*
- * @Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
+ * @Copyright (c) Huawei Technologies Co., Ltd. 2023-2024. All rights reserved.
  */
-package mqttv3
+package mqtt4cj.mqttv3
 
 /**
  * Holds the set of options that control how the client connects to a server.
@@ -85,7 +85,7 @@ public class MqttConnectOptions <: ToString {
     /**
      * Sets the userpass to use for the connection.
      *
-     * @param userpass A Char Array of the userpass
+     * @param userpass A Rune Array of the userpass
      */
     public func setPassword(userpass: ?Array<Rune>): Unit {
         this.userpass = userpass?.clone()

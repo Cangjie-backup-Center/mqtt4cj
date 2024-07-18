@@ -1,21 +1,23 @@
-// EXEC: cjc %import-path %L %l %f
+// EXEC: cjc %import-path %L %l %f --test
 // EXEC: ./main
-from mqtt4cj import mqttv3.*
-from std import unittest.*
-from std import unittest.testmacro.*
-from std import fs.*
-from std import io.*
-from std import socket.*
-from net import tls.*
-from std import collection.HashMap
-from std import time.{Duration, DateTime}
+public import mqtt4cj.mqttv3.*
+public import std.unittest.*
+import std.unittest.testmacro.*
+public import std.fs.*
+public import std.io.*
+public import std.socket.*
+public import net.tls.*
+public import std.collection.HashMap
+public import std.time.{Duration, DateTime}
 
+/*
 main(): Int64 {
     let tester = TestAClient3()
     tester.execute()
     tester.printResult()
     tester.getTestInfo().errorCount + tester.getTestInfo().failedCount
 }
+*/
 
 @Test
 public class TestAClient3 {
@@ -96,7 +98,7 @@ public class TestAClient3 {
         let serverURI = "tcp://broker.emqx.io"
         let mqttClient = MqttAsyncClient.build(serverURI, "aclientId36")
         try {
-            mqttClient.publish("None", MqttMessage(b"asd"))
+            mqttClient.publish("None", MqttMessage("asd".toArray()))
         } catch (e: Exception) {
             flag = true
         }

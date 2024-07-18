@@ -1,9 +1,9 @@
 // 3rd_party_lib:mqtt4cj/build/release/mqtt4cj
 // 3rd_party_lib_ohos:mqtt4cj/build/aarch64-linux-ohos/release/mqtt4cj
-from mqtt4cj import mqttv3.*
-from std import time.*
-from std import collection.*
-from std import sync.*
+public import mqtt4cj.mqttv3.*
+public import std.time.*
+public import std.collection.*
+public import std.sync.*
 
 let serverURI = "ws://broker.emqx.io:8083/mqtt"
 var topicFilter: String = "id_89_6361091"
@@ -101,7 +101,7 @@ public class Tester {
             subToken = mqttClient.subscribe([topicFilter], [2], None, None, None)
             info1("Subscribing to...${topicFilter}")
             subToken.waitForCompletion()
-            pubToken = mqttClient.publish(topicFilter, b"my data", 2, false, None, None)
+            pubToken = mqttClient.publish(topicFilter, "my data".toArray(), 2, false, None, None)
             info1("Publishing to...${topicFilter}")
             pubToken.waitForCompletion()
 
@@ -273,7 +273,7 @@ public class Tester {
             info1("Subscribing to...${topicFilter}")
             subToken.waitForCompletion()
 
-            pubToken = mqttClient.publish("topicFilter", b"my data", 2, false, None, None)
+            pubToken = mqttClient.publish("topicFilter", "my data".toArray(), 2, false, None, None)
             info1("Publishing to...${topicFilter}")
             pubToken.waitForCompletion()
 
@@ -302,7 +302,7 @@ public class Tester {
             info1("Subscribing to...${topicFilter}")
             subToken.waitForCompletion()
 
-            pubToken = mqttClient.publish("topicFilter", b"my data other", 2, false, None, None)
+            pubToken = mqttClient.publish("topicFilter", "my data other".toArray(), 2, false, None, None)
             info1("Publishing to...${topicFilter}")
             pubToken.waitForCompletion()
             sleep(Duration.second * 2)

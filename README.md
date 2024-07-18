@@ -5,7 +5,7 @@
 <p align="center">
 <img alt="" src="https://img.shields.io/badge/release-v0.0.1-brightgreen" style="display: inline-block;" />
 <img alt="" src="https://img.shields.io/badge/build-pass-brightgreen" style="display: inline-block;" />
-<img alt="" src="https://img.shields.io/badge/cjc-v0.51.4-brightgreen" style="display: inline-block;" />
+<img alt="" src="https://img.shields.io/badge/cjc-v0.53.4-brightgreen" style="display: inline-block;" />
 <img alt="" src="https://img.shields.io/badge/cjcov-90.2%25-brightgreen" style="display: inline-block;" />
 <img alt="" src="https://img.shields.io/badge/project-open-brightgreen" style="display: inline-block;" />
 </p>
@@ -160,7 +160,7 @@ public func connect(options: MqttConnectOptions, userContext: ?Any, callback: ?I
         let connectToken = mqttClient.connect(mqttConnectOptions, None, None)
         connectToken.waitForCompletion()
 
-        let pubToken: MqttDeliveryToken = mqttClient.publish("id_89_6361091", b"my data", 2, false, None, None)
+        let pubToken: MqttDeliveryToken = mqttClient.publish("id_89_6361091", "my data".toArray(), 2, false, None, None)
         println(pubToken.isComplete()) // true
         println(pubToken.getMessageId()) // 1
 
@@ -389,6 +389,10 @@ class myListener <: IMqttMessageListener {
 | userpass          | ?Array<Rune>| 否        | 密码                  |
 | userName          | ?String     | 否        | 用户名                |
 | serverURIs        | ?Array<String>| 否      | 客户端连接到的服务器url|
+
+## 开源协议
+
+本项目基于 [Eclipse Distribution License 1.0](LICENSE) , 请自由享受和参与开源
 
 ## <img alt="" src="./doc/assets/readme-icon-contribute.png" style="display: inline-block;" width=3%/> 参与贡献
 

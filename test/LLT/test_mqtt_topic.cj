@@ -1,10 +1,10 @@
 // EXEC: cjc %import-path %L %l %f
 // EXEC: ./main
-from mqtt4cj import mqttv3.*
-from std import log.*
-from std import unittest.*
-from std import unittest.testmacro.*
-from std import io.*
+public import mqtt4cj.mqttv3.*
+public import std.log.*
+public import std.unittest.*
+import std.unittest.testmacro.*
+public import std.io.*
 
 main(): Int64 {
     let test = mqttTopicTest()
@@ -169,7 +169,7 @@ public class mqttTopicTest {
             MqttTopic.validate("sport/#/ball/+/aa", false)
         } catch (e: IllegalArgumentException) {
             @PowerAssert(e.toString() ==
-            "IllegalArgumentException: The topic name MUST NOT contain any wildcard characters (#+)")
+            "IllegalArgumentException: The topic name MUST NOT contain any wildcard Runeacters (#+)")
             return
         }
     }

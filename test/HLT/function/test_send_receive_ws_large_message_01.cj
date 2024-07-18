@@ -1,15 +1,15 @@
 // 3rd_party_lib:mqtt4cj/build/release/mqtt4cj
 // 3rd_party_lib_ohos:mqtt4cj/build/aarch64-linux-ohos/release/mqtt4cj
-from mqtt4cj import mqttv3.*
-from encoding import base64.*
-from encoding import url.*
-from encoding import hex.*
-from net import http.*
-from std import time.*
-from std import sync.*
-from std import collection.*
-from std import io.*
-from std import socket.*
+public import mqtt4cj.mqttv3.*
+public import encoding.base64.*
+public import encoding.url.*
+public import encoding.hex.*
+public import net.http.*
+public import std.time.*
+public import std.sync.*
+public import std.collection.*
+public import std.io.*
+public import std.socket.*
 
 @Test
 public class Tester {

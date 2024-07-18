@@ -1,32 +1,33 @@
-// EXEC: cjc %import-path %L %l %f
+// EXEC: cjc %import-path %L %l %f --test
 // EXEC: ./main
-from mqtt4cj import mqttv3.*
-from std import time.*
-from std import collection.*
-from std import sync.*
-from encoding import base64.*
-from encoding import url.*
-from encoding import hex.*
-from net import http.*
-from net import tls.*
-from std import convert.*
-from std import format.*
-from std import fs.*
-from std import io.*
-from std import math.*
-from std import overflow.*
-from std import os.*
-from std import os.posix.*
-from std import regex.*
-from std import socket.*
-from std import sync.*
-from std import unicode.*
-from std import unittest.*
-from std import unittest.testmacro.*
-from std import runtime.*
-from std import log.*
-from std import console.*
+public import mqtt4cj.mqttv3.*
+public import std.time.*
+public import std.collection.*
+public import std.sync.*
+public import encoding.base64.*
+public import encoding.url.*
+public import encoding.hex.*
+public import net.http.*
+public import net.tls.*
+public import std.convert.*
+public import std.format.*
+public import std.fs.*
+public import std.io.*
+public import std.math.*
+public import std.overflow.*
+public import std.os.*
+public import std.os.posix.*
+public import std.regex.*
+public import std.socket.*
+public import std.sync.*
+public import std.unicode.*
+public import std.unittest.*
+import std.unittest.testmacro.*
+public import std.runtime.*
+public import std.log.*
+public import std.console.*
 
+/*
 main(): Int64 {
     let tester = Tester()
     tester.execute()
@@ -34,6 +35,7 @@ main(): Int64 {
     tester.getTestInfo().errorCount + tester.getTestInfo().failedCount
 
 }
+*/
 @Test
 public class Tester {
     let tcpServerURI = "tcp://11.22.33.44:8083"
