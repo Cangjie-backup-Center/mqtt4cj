@@ -46,7 +46,7 @@ MQTT（Message Queuing Telemetry Transport，消息队列遥测传输协议）�
 
 ### 接口说明
 
-主要是核心类和成员函数说明,详情见 [API](./doc/feature_api.md)
+主要是核心类和成员函数说明，详情见 [API](./doc/feature_api.md)
 
 ## <img alt="" src="./doc/assets/readme-icon-compile.png" style="display: inline-block;" width=3%/> 使用说明
 
@@ -56,339 +56,73 @@ MQTT（Message Queuing Telemetry Transport，消息队列遥测传输协议）�
 cjpm build
 ```
 
-### 接口说明
-#### build
+### 示例
 
-build(
-    serverURI: String,
-    clientId: String,
-    persistence!: ?MqttClientPersistence = MqttDefaultFilePersistence(),
-    pingSender!: MqttPingSender = TimerPingSender(),
-    highResolutionTimer!: HighResolutionTimer = SystemHighResolutionTimer()
-    ): MqttAsyncClient
+mqtt提供了 `同步/异步` [客户端](./doc/feature_api.md#8-客户端对象)  
+`同步`客户端内部调用了`异步`客户端  
+
+客户端提供了 `连接/发布/订阅/监听` API  
+
+#### 构建客户端
 
 创建 mqtt异步客户端
 
-参数：
+```ts
+    public func build(): Unit {
+        let client1 = MqttAsyncClient.build("tcp://broker.emqx.io:1883", "clientId1")
+        let client2 = MqttAsyncClient.build("ssl://broker.emqx.io:8883", "clientId2")
+        let client3 = MqttClient("ws://broker.emqx.io:8083/mqtt", "clientId3")
+        let client4 = MqttClient("wss://broker.emqx.io:8084", "clientId4")
 
-| 参数名              | 类型     | 必填      | 说明          |
-|--------------------|----------|-----------|---------------|
-| serverURI          | String   | 是        | 服务端URI地址  |
-| clientId           | String   | 是        | 客户端id       |
-| persistence        | String   | 否        | 持久化对象     |
-| pingSender         | String   | 否        | pingSender对象 |
-| highResolutionTimer| String   | 否        | 高精时间戳     |
-
-返回值：
-| 类型               | 说明                                    | 
-|--------------------|----------------------------------------|
-| MqttAsyncClient    | mqtt客户端，里面包括connect,publish等方法|
-
-示例：
-```typescript
-        let client = MqttAsyncClient.build("ws://broker.emqx.io:8083/mqtt", "clientId")
+        client4.connect()
+        client4.disconnect()
+        client4.close()
+    }
 ```
 
-#### connect
+#### 发布
 
-public func connect(options: MqttConnectOptions, userContext: ?Any, callback: ?IMqttActionListener): IMqttToken
+使用异步客户端发布消息
+```ts
+    public func pub(): Unit {
+        let mqttClient: MqttAsyncClient = MqttAsyncClient.build("ws://broker.emqx.io:8083/mqtt", "clientId")
+        let connectToken = mqttClient.connect().waitForCompletion()
 
-连接mqtt服务器
-
-参数：
-
-| 参数名              | 类型                | 必填      | 说明          |
-|--------------------|---------------------|-----------|---------------|
-| options            | MqttConnectOptions  | 是        | 连接配置对象   |
-| userContext        | ?Any                | 否        | 用户上下文     |
-| callback           | ?IMqttActionListener| 否        | 监听回调       |
-
-返回值：
-| 类型               | 说明              | 
-|--------------------|------------------|
-| IMqttToken         | IMqttToken接口对象|
-
-示例：
-```typescript
-        var mqttClient: MqttAsyncClient = MqttAsyncClient.build("ws://broker.emqx.io:8083/mqtt", "clientId")
-
-        var mqttConnectOptions: MqttConnectOptions = MqttConnectOptions()
-        var duration = Duration.second * 30
-        mqttConnectOptions.setKeepAliveInterval(duration)
-
-        let connectToken = mqttClient.connect(mqttConnectOptions, None, None)
-        connectToken.waitForCompletion()
-        println(connectToken.isComplete()) // true
-        println(connectToken.getMessageId()) // 0
-```
-
-#### publish
-    public func publish(
-        topic: String,
-        payload: Array<Byte>,
-        qos: Int64,
-        retained: Bool,
-        userContext: ?Any,
-        callback: ?IMqttActionListener
-    ): IMqttDeliveryToken
-
-发布消息
-
-参数：
-| 参数名        | 类型                 | 必填      | 说明                        |
-|---------------|---------------------|-----------|-----------------------------|
-| topic         | String              | 是        | 发布主题                     |
-| payload       | Array<Byte>         | 是        | 发布正文数组                 |
-| qos           | Int64               | 是        | 要发布消息的服务质量（0、1或2）|
-| retained      | Bool                | 是        | 消息是否应该被保留            |
-| userContext   | ?Any                | 否        | 用户上下文                   |
-| callback      | ?IMqttActionListener| 否        | 回调监听                     |
-
-返回值：
-| 类型               | 说明                  | 
-|--------------------|----------------------|
-| IMqttDeliveryToken | IMqttDeliveryToken对象|
-
-示例：
-```typescript
-        var mqttClient: MqttAsyncClient = MqttAsyncClient.build("ws://broker.emqx.io:8083/mqtt", "clientId")
-
-        var mqttConnectOptions: MqttConnectOptions = MqttConnectOptions()
-        var duration = Duration.second * 30
-        mqttConnectOptions.setKeepAliveInterval(duration)
-
-        let connectToken = mqttClient.connect(mqttConnectOptions, None, None)
-        connectToken.waitForCompletion()
-
-        let pubToken: MqttDeliveryToken = mqttClient.publish("id_89_6361091", "my data".toArray(), 2, false, None, None)
+        // 发布 "hello" 到 "topic_89"
+        let pubToken: IMqttDeliveryToken = mqttClient.publish("topic_89", "hello".toArray(), 2, false)
         println(pubToken.isComplete()) // true
         println(pubToken.getMessageId()) // 1
 
-        let disconnectToken = mqttClient.disconnect(None, None)
-        disconnectToken.waitForCompletion()
-```
-
-#### subscribe
-    public func subscribe(
-        topicFilter: String,
-        qos: Int64,
-        userContext: ?Any,
-        callback: ?IMqttActionListener,
-        messageListener: ?IMqttMessageListener
-    ): IMqttToken
-
-订阅主题
-
-参数：
-| 参数名         | 类型                  | 必填      | 说明                        |
-|----------------|----------------------|-----------|-----------------------------|
-| topicFilter    | String               | 是        | 主题                         |
-| qos            | Int64                | 是        | 要发布消息的服务质量（0、1或2）|
-| userContext    | ?Any                 | 否        | 用户上下文                   |
-| callback       | ?IMqttActionListener | 否        | 回调监听                     |
-| messageListener| ?IMqttMessageListener| 否        | IMqttMessageListener对象     |
-
-返回值：
-| 类型               | 说明                  | 
-|--------------------|----------------------|
-| IMqttToken         | IMqttToken对象       |
-
-示例：
-```typescript
-        var mqttClient: MqttAsyncClient = MqttAsyncClient.build("ws://broker.emqx.io:8083/mqtt", "clientId")
-
-        var mqttConnectOptions: MqttConnectOptions = MqttConnectOptions()
-        var duration = Duration.second * 30
-        mqttConnectOptions.setKeepAliveInterval(duration)
-
-        let connectToken = mqttClient.connect(mqttConnectOptions, None, None)
-        connectToken.waitForCompletion()
-
-        let subToken = mqttClient.subscribe(["id_89_6361091"], [2], None, None, None)
-        subToken.waitForCompletion()
-
-        println(subToken.isComplete()) // true
-        println(subToken.getMessageId()) // 1
-```
-
-#### unsubscribe
-    unsubscribe(topicFilter: String, userContext: ?Any, callback: ?IMqttActionListener): IMqttToken
-
-取消订阅
-
-参数：
-| 参数名         | 类型                  | 必填      | 说明                        |
-|----------------|----------------------|-----------|-----------------------------|
-| topicFilter    | String               | 是        | 主题                         |
-| userContext    | ?Any                 | 否        | 用户上下文                   |
-| callback       | ?IMqttActionListener | 否        | 回调监听                     |
-
-返回值：
-| 类型               | 说明                  | 
-|--------------------|----------------------|
-| IMqttToken         | IMqttToken对象       |
-
-示例：
-```typescript
-        var mqttClient: MqttAsyncClient = MqttAsyncClient.build("ws://broker.emqx.io:8083/mqtt", "clientId")
-
-        var mqttConnectOptions: MqttConnectOptions = MqttConnectOptions()
-        var duration = Duration.second * 30
-        mqttConnectOptions.setKeepAliveInterval(duration)
-
-        let connectToken = mqttClient.connect(mqttConnectOptions, None, None)
-        connectToken.waitForCompletion()
-
-        let subToken = mqttClient.subscribe(["id_89_6361091"], [2], None, None, None)
-        subToken.waitForCompletion()
-
-        let unSubToken = mqttClient.unsubscribe(["id_89_6361091"], None, None)
-        unSubToken.waitForCompletion()
-
-        println(unSubToken.isComplete()) // true
-        println(unSubToken.getMessageId()) // 2
-        println(unSubToken.getTopics().getOrThrow()) // [id_89_6361091]
-```
-
-#### IMqttActionListener
-    func onSuccess(asyncActionToken: IMqttToken): Unit
-
-订阅连接等动作成功的回调
-
-参数：
-| 参数名          | 类型                  | 必填      | 说明                        |
-|-----------------|----------------------|-----------|-----------------------------|
-| asyncActionToken| IMqttToken           | 是        | 绑定的IMqttToken对象         |
-
-
-示例：
-```typescript
-main() {
-        var mqttClient: MqttAsyncClient = MqttAsyncClient.build("ws://broker.emqx.io:8083/mqtt", "clientId")
-
-        let connectToken = mqttClient.connect(mqttConnectOptions, None, onConnect())
-        connectToken.waitForCompletion()
-}
-
-class onConnect <: IMqttActionListener {
-    public func onSuccess(token: IMqttToken): Unit {
-        println("onConnect: onSuccess")
-        try {
-            token.getClient().getOrThrow().subscribe("id_89_6361091", 2, None, None, None)
-        } catch (exception: Exception) {
-            println(exception.toString())
-        }
+        mqttClient.disconnect().waitForCompletion()
+        mqttClient.close()
     }
-
-    public func onFailure(asyncActionToken: IMqttToken, exception: Exception): Unit {
-        println("onConnect: onFailure")
-    }
-}
-
 ```
 
-#### IMqttMessageListener
-    func messageArrived(topic: String, message: MqttMessage): Unit
+#### 订阅
 
-订阅完成后 收到服务端消息的回调
-
-参数：
-| 参数名 | 类型        | 必填      | 说明         |
-|--------|------------|-----------|--------------|
-| topic  | String     | 是        | 订阅的主题    |
-| message| MqttMessage| 是        | 收到的负载信息|
-
-
-示例：
-```typescript
-main(){
-        var mqttClient: MqttAsyncClient = MqttAsyncClient.build("ws://broker.emqx.io:8083/mqtt", "clientId")
-
-        let connectToken = mqttClient.connect(MqttConnectOptions(), None, None)
-        connectToken.waitForCompletion()
-
-        let subToken = mqttClient.subscribe(["id_89_6361091"], [2], None, None, myListener())
-        subToken.waitForCompletion()
-}
-
-class myListener <: IMqttMessageListener {
-
+使用同步客户端订阅消息
+```ts
+class MyMsgListener <: IMqttMessageListener {
     public func messageArrived(topic: String, message: MqttMessage): Unit {
         let msgstr: String = String.fromUtf8(message.getPayload())
-        @Assert(topic, "id_89_6361091")
+        println("${topic} ${msgstr}")
     }
 }
 ```
+```ts
+    public func sub(): Unit {
+        let mqttClient: MqttClient = MqttClient("ws://broker.emqx.io:8083/mqtt", "clientId")
+        let connectToken = mqttClient.connect()
 
-#### disconnect
-    func disconnect(): IMqttToken
+        // 订阅 "topic_89" 消息由 MyMsgListener 处理
+        mqttClient.subscribe("topic_89", MyMsgListener())
+        mqttClient.publish("topic_89", "hello".toArray(), 0, false)
+        sleep(Duration.second)
 
-订阅完成后 收到服务端消息的回调
-
-返回值：
-| 类型               | 说明                  | 
-|--------------------|----------------------|
-| IMqttToken         | IMqttToken对象       |
-
-示例：
-```typescript
-        var mqttClient: MqttAsyncClient = MqttAsyncClient.build("ws://broker.emqx.io:8083/mqtt", "clientId")
-
-        let connectToken = mqttClient.connect(MqttConnectOptions(), None, None)
-        connectToken.waitForCompletion()
-
-        let subToken = mqttClient.subscribe(["id_89_6361091"], [2], None, None, None)
-        subToken.waitForCompletion()
-
-        let unSubToken = mqttClient.unsubscribe(["id_89_6361091"], None, None)
-        unSubToken.waitForCompletion()
-
-        let disconnectToken = mqttClient.disconnect(None, None)
-        disconnectToken.waitForCompletion()
+        mqttClient.disconnect()
+        mqttClient.close()
+    }
 ```
-
-#### NetworkModuleService
-
-    public static func createInstance(address: String, options: MqttConnectOptions, clientId: String): NetworkModule
-
-根据不同的URI地址生成对应的NetworkModule对象 适配不同的连接方式 （tcp webSocket..）
-
-参数：
-| 参数名   | 类型               | 必填      | 说明      |
-|----------|-------------------|-----------|-----------|
-| address  | String            | 是        | URI地址    |
-| options  | MqttConnectOptions| 是        | 连接配置对象|
-| clientId | String            | 是        | 客户端id   |
-
-
-示例：
-```typescript
-        let brokerUri = "tcp://localhost:666"
-        let options = MqttConnectOptions()
-        options.setConnectionTimeout(Duration.second * 234)
-        let clientId = ""
-
-        let result: NetworkModule = NetworkModuleService.createInstance(brokerUri, options, clientId)
-
-        @Assert(result is TCPNetworkModule)
-        @Assert(brokerUri, result.getServerURI())
-```
-
-#### MqttConnectOptions
-    func disconnect(): IMqttToken
-
-创建客户端可选参数的类型和可选范围
-
-| 参数名            | 类型         | 必填      | 说明                   |
-|-------------------|-------------|-----------|------------------------|
-| mqttVersion       | Int64       | 否        | 版本                   |
-| cleanSession      | Bool        | 否        | 是否记录客户端的状态    |
-| connectionTimeout | Duration    | 否        | 设置连接超时时间        |
-| keepAliveInterval | Duration    | 否        | 保持活动间隔           |
-| willMessage       | ?MqttMessage| 否        | 遗嘱信息              |
-| userpass          | ?Array<Rune>| 否        | 密码                  |
-| userName          | ?String     | 否        | 用户名                |
-| serverURIs        | ?Array<String>| 否      | 客户端连接到的服务器url|
 
 ## 开源协议
 
