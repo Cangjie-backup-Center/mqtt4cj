@@ -3308,7 +3308,7 @@ public class MqttAsyncClient <: IMqttAsyncClient {
      * 返回值 String - 服务端返回的IMqttToken对象
 	 * @throws MqttException - 客户端状态异常
      */
-    public func checkPing(_: ?Any, callback: IMqttActionListener): ?IMqttToken
+    public func checkPing(userContext: ?Any, callback: IMqttActionListener): ?IMqttToken
 
     /*
      * 订阅主题
