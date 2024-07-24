@@ -30,19 +30,12 @@ MQTT（Message Queuing Telemetry Transport，消息队列遥测传输协议）�
 .
 ├── README.md
 ├── doc
-├── src
-│   └── mqttv3
-└── test   
-    ├── HLT
-    ├── LLT
-    └── DOC
+└── src
+    └── mqttv3
 ```
 
 - `doc`存放库的设计文档、提案、库的使用文档
 - `src`存放库源码目录
-- `test/HLT`存放HLT用例
-- `test/LLT`存放LLT用例
-- `test/DOC`存放示例代码
 
 ### 接口说明
 
@@ -69,10 +62,10 @@ mqtt提供了 `同步/异步` [客户端](./doc/feature_api.md#8-客户端对象
 
 ```ts
     public func build(): Unit {
-        let client1 = MqttAsyncClient.build("tcp://broker.emqx.io:1883", "clientId1")
-        let client2 = MqttAsyncClient.build("ssl://broker.emqx.io:8883", "clientId2")
-        let client3 = MqttClient("ws://broker.emqx.io:8083/mqtt", "clientId3")
-        let client4 = MqttClient("wss://broker.emqx.io:8084", "clientId4")
+        let client1 = MqttAsyncClient.build("tcp://127.0.0.1:1883", "clientId1")
+        let client2 = MqttAsyncClient.build("ssl://127.0.0.1:8883", "clientId2")
+        let client3 = MqttClient("ws://127.0.0.1:8083/mqtt", "clientId3")
+        let client4 = MqttClient("wss://127.0.0.1:8084", "clientId4")
 
         client4.connect()
         client4.disconnect()
@@ -85,7 +78,7 @@ mqtt提供了 `同步/异步` [客户端](./doc/feature_api.md#8-客户端对象
 使用异步客户端发布消息
 ```ts
     public func pub(): Unit {
-        let mqttClient: MqttAsyncClient = MqttAsyncClient.build("ws://broker.emqx.io:8083/mqtt", "clientId")
+        let mqttClient: MqttAsyncClient = MqttAsyncClient.build("ws://127.0.0.1:8083/mqtt", "clientId")
         let connectToken = mqttClient.connect().waitForCompletion()
 
         // 发布 "hello" 到 "topic_89"
@@ -111,7 +104,7 @@ class MyMsgListener <: IMqttMessageListener {
 ```
 ```ts
     public func sub(): Unit {
-        let mqttClient: MqttClient = MqttClient("ws://broker.emqx.io:8083/mqtt", "clientId")
+        let mqttClient: MqttClient = MqttClient("ws://127.0.0.1:8083/mqtt", "clientId")
         let connectToken = mqttClient.connect()
 
         // 订阅 "topic_89" 消息由 MyMsgListener 处理
