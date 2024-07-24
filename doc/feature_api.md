@@ -533,11 +533,11 @@ public class MqttLogger <: Logger {
 ##### 1.1.2 示例
 
 ```cangjie
-from mqtt4cj import mqttv3.*
-from std import log.*
-from std import unittest.*
-from std import unittest.testmacro.*
-from std import io.*
+import mqtt4cj.mqttv3.*
+import std.log.*
+import std.unittest.*
+import std.unittest.testmacro.*
+import std.io.*
 
 main() {
     let ccc = Test_FeatureApi01()
