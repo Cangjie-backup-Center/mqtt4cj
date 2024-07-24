@@ -874,7 +874,7 @@ public class MemoryPersistence <: MqttClientPersistence {
     public func isClosed(): Bool
     public func keys(): Iterator<String>
     public func get(key: String): MqttPersistable
-    public func open(_: String, _: String): Unit
+    public func open(clientId: String, serverURI: String): Unit
     public func put(key: String, persistable: MqttPersistable): Unit
     public func remove(key: String): Unit
     public func clear(): Unit
