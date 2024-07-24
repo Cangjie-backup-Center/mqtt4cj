@@ -867,6 +867,10 @@ public interface MqttClientPersistence <: Resource {
  */
 public class MemoryPersistence <: MqttClientPersistence {
     public func close(): Unit
+    /**
+     * Resource是否关闭
+     * @return true：已关闭 false：未关闭
+     */
     public func isClosed(): Bool
     public func keys(): Iterator<String>
     public func get(key: String): MqttPersistable
@@ -892,6 +896,10 @@ public class MqttDefaultFilePersistence <: MqttClientPersistence {
     public init(directory: String)
     public func open(clientId: String, theConnection: String): Unit
     public func close(): Unit
+    /**
+     * Resource是否关闭
+     * @return true：已关闭 false：未关闭
+     */
     public func isClosed(): Bool
     /**
      * 将指定的持久性数据写入之前指定的持久性目录。此方法使用安全的覆盖策略来确保 IO 错误不会丢失消息。
