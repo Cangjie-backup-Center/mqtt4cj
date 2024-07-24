@@ -3303,7 +3303,7 @@ public class MqttAsyncClient <: IMqttAsyncClient {
 
     /*
      * 判断Ping并且需要的话发送Ping
-     * 参数 _ - Any对象
+     * 参数 userContext - Any对象
      * 参数 callback - 回调监听
      * 返回值 String - 服务端返回的IMqttToken对象
 	 * @throws MqttException - 客户端状态异常
