@@ -227,7 +227,7 @@ public interface MqttClientPersistence <: Resource {
  *
  */
 public class MemoryPersistence <: MqttClientPersistence {
-    private var data: ?HashMap<String, MqttPersistable> = None
+    private var data: ?ConcurrentHashMap<String, MqttPersistable> = None
 
     /*
      * @see mqttv3.MqttClientPersistence#close()
@@ -244,62 +244,56 @@ public class MemoryPersistence <: MqttClientPersistence {
      * @see mqttv3.MqttClientPersistence#keys()
      */
     public func keys(): Iterator<String> {
-        checkIsOpen()
-        return data().keys() |> skip<String>(0)
+        checkIsOpen() |> map {kv => kv[0]}
     }
 
     /*
      * @see mqttv3.MqttClientPersistence#get(String)
      */
     public func get(key: String): MqttPersistable {
-        checkIsOpen()
-        return data.getOrThrow()[key]
+        checkIsOpen()[key]
     }
 
     /*
      * @see mqttv3.MqttClientPersistence#open(String, String)
      */
     public func open(_: String, _: String): Unit {
-        this.data = HashMap<String, MqttPersistable>()
+        this.data = ConcurrentHashMap<String, MqttPersistable>()
     }
 
     /*
      * @see mqttv3.MqttClientPersistence#put(String, MqttPersistable)
      */
     public func put(key: String, persistable: MqttPersistable): Unit {
-        checkIsOpen()
-        data?.put(key, persistable)
+        checkIsOpen().put(key, persistable)
     }
 
     /*
      * @see mqttv3.MqttClientPersistence#remove(String)
      */
     public func remove(key: String): Unit {
-        checkIsOpen()
-        data?.remove(key)
+        checkIsOpen().remove(key)
     }
 
     /*
      * @see mqttv3.MqttClientPersistence#clear()
      */
     public func clear(): Unit {
-        checkIsOpen()
-        data?.clear()
+        checkIsOpen().clear()
     }
 
     /*
      * @see mqttv3.MqttClientPersistence#containsKey(String)
      */
     public func containsKey(key: String): Bool {
-        checkIsOpen()
-        return data().contains(key)
+        checkIsOpen().contains(key)
     }
 
     /**
      * Checks whether the persistence has been opened.
      * @throws MqttPersistenceException if the persistence has not been opened.
      */
-    private func checkIsOpen(): Unit {
+    private func checkIsOpen(): ConcurrentHashMap<String, MqttPersistable> {
         data.getOrThrow {=> MqttPersistenceException()}
     }
 }
