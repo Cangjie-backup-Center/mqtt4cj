@@ -24,7 +24,7 @@ internal import std.objectpool.{ObjectPool}
 internal import std.os.{getEnv}
 internal import std.os.process.*
 internal import std.regex.{Regex}
-internal import std.socket.{StreamingSocket, TcpSocket, SocketException, SocketTimeoutException, SocketAddress}
+internal import std.net.{StreamingSocket, TcpSocket, SocketException, SocketTimeoutException, SocketAddress}
 internal import std.sync.{AtomicInt64, IllegalSynchronizationStateException, Monitor, ReentrantMutex, Timer, Semaphore, 
     sleep}
 internal import std.time.{Duration, DateTime}

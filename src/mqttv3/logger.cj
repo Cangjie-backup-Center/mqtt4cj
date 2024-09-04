@@ -582,7 +582,7 @@ let LOG_LEVEL = {
 }()
 
 public class LoggerFactory {
-    private static let CLASS_NAME: String = "LoggerFactory"
+    // private static let CLASS_NAME: String = "LoggerFactory"
     // private static var MqttLoggerClassName: String = "MqttLogger"
 
     /**
