@@ -299,7 +299,7 @@ public class NetworkModuleService {
     /**
      * Pattern to match URI authority parts: {@code authority = [userinfo"@"]host[":"port]}
      */
-    private static let LOG: Logger = LoggerFactory.getLogger(MQTT_CLIENT_MSG_CAT, "NetworkModuleService")
+    // private static let LOG: Logger = LoggerFactory.getLogger(MQTT_CLIENT_MSG_CAT, "NetworkModuleService")
 
     private init() {
         // no instances
