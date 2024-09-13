@@ -12,7 +12,7 @@ package mqtt4cj.mqttv3
 class CommsCallback {
     private static let CLASS_NAME: String = "CommsCallback"
     private static let INBOUND_QUEUE_SIZE: Int64 = 10
-    private let log: Logger = LoggerFactory.getLogger(MQTT_CLIENT_MSG_CAT, CLASS_NAME)
+    private let log: IMqttLogger = LoggerFactory.getLogger(MQTT_CLIENT_MSG_CAT, CLASS_NAME)
     private let lifecycle: Monitor = Monitor()
     private let workAvailable: Monitor = Monitor()
     private let spaceAvailable: Monitor = Monitor()
@@ -110,7 +110,7 @@ class CommsCallback {
                 if (callbackFuture.isSome() && callbackFuture().thread != Thread.currentThread) {
                     try {
                         callbackFuture?.cancel()
-                        callbackFuture?.get(SHUTDOWN_TIMEOUT.toNanoseconds())
+                        callbackFuture?.get(SHUTDOWN_TIMEOUT)
                     } catch (_) {
                     }
                 }

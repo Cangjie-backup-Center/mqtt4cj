@@ -6,7 +6,7 @@ package mqtt4cj.mqttv3
 class CommsSender {
     private static let CLASS_NAME: String = "CommsSender"
 
-    private var log: Logger = LoggerFactory.getLogger(MQTT_CLIENT_MSG_CAT, CLASS_NAME)
+    private var log: IMqttLogger = LoggerFactory.getLogger(MQTT_CLIENT_MSG_CAT, CLASS_NAME)
 
     public static let MAX_STOPPED_STATE_TO_STOP_THREAD: Int64 = 300 // 30 seconds
 
@@ -93,7 +93,7 @@ class CommsSender {
             if (senderFuture.isSome() && senderFuture().thread != Thread.currentThread) {
                 try {
                     senderFuture?.cancel()
-                    senderFuture?.get(SHUTDOWN_TIMEOUT.toNanoseconds())
+                    senderFuture?.get(SHUTDOWN_TIMEOUT)
                 } catch (_) {}
             }
         }

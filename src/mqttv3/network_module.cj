@@ -276,8 +276,9 @@ public open class WebSocketNetworkModule <: NetworkModule & IOStream {
             return futWebsocket
         }
 
-        let futOp = fut.get(connTimeout().toNanoseconds())
-        if (futOp.isNone()) {
+        let futOp = try {
+            fut.get(connTimeout())
+        } catch (_: TimeoutException) {
             throw ExceptionHelper.createMqttException(MqttException.REASON_CODE_SERVER_CONNECT_ERROR)
         }
         this.websocket = futOp
@@ -351,8 +352,9 @@ public class WebSocketSecureNetworkModule <: WebSocketNetworkModule {
             )
             return futWebsocket
         }
-        let futOp = fut.get(connTimeout().toNanoseconds())
-        if (futOp.isNone()) {
+        let futOp = try {
+            fut.get(connTimeout())
+        } catch (_: TimeoutException) {
             throw ExceptionHelper.createMqttException(MqttException.REASON_CODE_SERVER_CONNECT_ERROR)
         }
 

@@ -124,7 +124,7 @@ public class MqttPublish <: MqttPersistableWireMessage {
         if (this.message.getQos() > 0) {
             this.msgId = input.readUInt16()
         }
-        let payload: Array<UInt8> = Array<UInt8>(input.remainLength, item: 0)
+        let payload: Array<UInt8> = Array<UInt8>(input.remainLength, repeat: 0)
         input.readFully(payload)
         LOGGER.debug("MqttPublish", "init", "${input.remainLength} ${payload.size}")
         this.message.setPayload(payload)

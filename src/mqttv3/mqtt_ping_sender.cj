@@ -38,7 +38,7 @@ public interface MqttPingSender {
  */
 public class TimerPingSender <: MqttPingSender {
     private static let CLASS_NAME: String = "TimerPingSender"
-    private let log: Logger = LoggerFactory.getLogger(MQTT_CLIENT_MSG_CAT, CLASS_NAME)
+    private let log: IMqttLogger = LoggerFactory.getLogger(MQTT_CLIENT_MSG_CAT, CLASS_NAME)
 
     private var comms: ?ClientComms = None
     private var clientid: ?String = None

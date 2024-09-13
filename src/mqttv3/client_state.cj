@@ -8,7 +8,7 @@ package mqtt4cj.mqttv3
  */
 class ClientState {
     private static let CLASS_NAME: String = "ClientState"
-    private var log: Logger = LoggerFactory.getLogger(MQTT_CLIENT_MSG_CAT, CLASS_NAME)
+    private var log: IMqttLogger = LoggerFactory.getLogger(MQTT_CLIENT_MSG_CAT, CLASS_NAME)
     private static let PERSISTENCE_SENT_PREFIX: String = "s-"
     private static let PERSISTENCE_SENT_BUFFERED_PREFIX: String = "sb-"
     private static let PERSISTENCE_CONFIRMED_PREFIX: String = "sc-"
