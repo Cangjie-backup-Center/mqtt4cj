@@ -6,7 +6,7 @@ package mqtt4cj.mqttv3
 class WebSocketReceiver {
     private static let CLASS_NAME: String = "WebSocketReceiver"
     private let lifecycle = ReentrantMutex()
-    private let log: Logger = LoggerFactory.getLogger(MQTT_CLIENT_MSG_CAT, CLASS_NAME)
+    private let log: IMqttLogger = LoggerFactory.getLogger(MQTT_CLIENT_MSG_CAT, CLASS_NAME)
     private let websocket: WebSocket
     private let pipedStream: IOStream
     private var running: Bool = false
@@ -63,7 +63,11 @@ class WebSocketReceiver {
             // This must not happen in the synchronized block, otherwise we can deadlock ourselves!
             if (receiverFuture().thread != Thread.currentThread) {
                 receiverFuture?.cancel()
-                receiverFuture?.get(SHUTDOWN_TIMEOUT.toNanoseconds())
+                try {
+                    receiverFuture?.get(SHUTDOWN_TIMEOUT)
+                }catch (_) {
+                    // ignore
+                }
             }
         }
         receiverFuture = None

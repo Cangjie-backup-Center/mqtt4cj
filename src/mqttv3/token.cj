@@ -5,7 +5,7 @@ package mqtt4cj.mqttv3
 
 public open class Token <: ToString {
     private static let CLASS_NAME: String = "Token"
-    private let log: Logger = LoggerFactory.getLogger(MQTT_CLIENT_MSG_CAT, CLASS_NAME)
+    private let log: IMqttLogger = LoggerFactory.getLogger(MQTT_CLIENT_MSG_CAT, CLASS_NAME)
     private let responseLock: Monitor = Monitor()
     private let tokenSentLock: Monitor = Monitor()
     protected var message: ?MqttMessage = None

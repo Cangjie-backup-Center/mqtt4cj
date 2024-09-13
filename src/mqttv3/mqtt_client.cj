@@ -262,7 +262,7 @@ public class MqttClient <: IMqttClient {
      * @throws MqttException
      */
     public func subscribe(topicFilters: Array<String>): Unit {
-        let qos = Array<Int64>(topicFilters.size, item: 1)
+        let qos = Array<Int64>(topicFilters.size, repeat: 1)
         this.subscribe(topicFilters, qos)
     }
 
@@ -306,7 +306,7 @@ public class MqttClient <: IMqttClient {
      * @throws MqttException
      */
     public func subscribe(topicFilters: Array<String>, messageListeners: ?Array<?IMqttMessageListener>): Unit {
-        let qos = Array<Int64>(topicFilters.size, item: 1)
+        let qos = Array<Int64>(topicFilters.size, repeat: 1)
         this.subscribe(topicFilters, qos, messageListeners)
     }
 
@@ -390,7 +390,7 @@ public class MqttClient <: IMqttClient {
      * @throws MqttException
      */
     public func subscribeWithResponse(topicFilters: Array<String>): IMqttToken {
-        let qos = Array<Int64>(topicFilters.size, item: 1)
+        let qos = Array<Int64>(topicFilters.size, repeat: 1)
         return this.subscribeWithResponse(topicFilters, qos)
     }
 
@@ -402,7 +402,7 @@ public class MqttClient <: IMqttClient {
      * @throws MqttException
      */
     public func subscribeWithResponse(topicFilters: Array<String>, messageListeners: Array<?IMqttMessageListener>): IMqttToken {
-        let qos = Array<Int64>(topicFilters.size, item: 1)
+        let qos = Array<Int64>(topicFilters.size, repeat: 1)
         return this.subscribeWithResponse(topicFilters, qos, messageListeners)
     }
 

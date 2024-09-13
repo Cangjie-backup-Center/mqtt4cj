@@ -37,25 +37,23 @@ public abstract class MqttWireMessage <: ToString {
 
     protected static let STRING_ENCODING: String = "utf-8"
 
-    public static let PACKET_NAMES = Array<String>(
-        [
-            "reserved",
-            "CONNECT",
-            "CONNACK",
-            "PUBLISH",
-            "PUBACK",
-            "PUBREC",
-            "PUBREL",
-            "PUBCOMP",
-            "SUBSCRIBE",
-            "SUBACK",
-            "UNSUBSCRIBE",
-            "UNSUBACK",
-            "PINGREQ",
-            "PINGRESP",
-            "DISCONNECT"
-        ]
-    )
+    public static let PACKET_NAMES: Array<String> = [
+        "reserved",
+        "CONNECT",
+        "CONNACK",
+        "PUBLISH",
+        "PUBACK",
+        "PUBREC",
+        "PUBREL",
+        "PUBCOMP",
+        "SUBSCRIBE",
+        "SUBACK",
+        "UNSUBSCRIBE",
+        "UNSUBACK",
+        "PINGREQ",
+        "PINGRESP",
+        "DISCONNECT"
+    ]
 
     public static let FOUR_BYTE_INT_MAX: Int64 = 4294967295
 
@@ -198,7 +196,7 @@ public abstract class MqttWireMessage <: ToString {
             var data: Array<UInt8> = EMPTY_BYTE_ARRAY
 
             if (remainder > 0) {
-                data = Array<UInt8>(remainder, item: 0)
+                data = Array<UInt8>(remainder, repeat: 0)
                 counter.read(data)
             }
 
@@ -358,7 +356,7 @@ public abstract class MqttWireMessage <: ToString {
         try {
             encodedLength = readUInt16(input)
 
-            var encodedString: Array<UInt8> = Array<UInt8>(encodedLength, item: 0)
+            var encodedString: Array<UInt8> = Array<UInt8>(encodedLength, repeat: 0)
             input.read(encodedString)
             let output: String = String.fromUtf8(encodedString)
             validateUTF8String(output)
@@ -371,7 +369,7 @@ public abstract class MqttWireMessage <: ToString {
     static func decodeUTF8(input: ArrayInputStream): String {
         try {
             let encodedLength = input.readUInt16()
-            let encodedString: Array<UInt8> = Array<UInt8>(encodedLength, item: 0)
+            let encodedString: Array<UInt8> = Array<UInt8>(encodedLength, repeat: 0)
             input.read(encodedString)
             // LOGGER.debug("","decodeUTF8","${encodedLength} ${encodedString}")
             let output: String = String.fromUtf8(encodedString)
@@ -749,7 +747,7 @@ public class MqttUnsubscribe <: MqttWireMessage {
         input.write(data)
         msgId = readUInt16(input)
         count = 0
-        names = Array<String>(10, item: "")
+        names = Array<String>(10, repeat: "")
         var end = false
         while (!end) {
             try {
@@ -838,8 +836,8 @@ public class MqttSubscribe <: MqttWireMessage {
         let input: ArrayInputStream = ArrayInputStream(data)
         msgId = input.readUInt16()
         count = 0
-        names = Array<String>(10, item: "")
-        qos = Array<Int64>(10, item: 0)
+        names = Array<String>(10, repeat: "")
+        qos = Array<Int64>(10, repeat: 0)
         var end = false
         while (!end) {
             try {

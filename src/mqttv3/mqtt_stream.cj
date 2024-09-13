@@ -30,13 +30,13 @@ class CountingInputStream <: InputStream {
  */
 class MqttInputStream <: InputStream {
     private let CLASS_NAME: String = "MqttInputStream"
-    private let log: Logger = LoggerFactory.getLogger(MQTT_CLIENT_MSG_CAT, CLASS_NAME)
+    private let log: IMqttLogger = LoggerFactory.getLogger(MQTT_CLIENT_MSG_CAT, CLASS_NAME)
     private let clientState: ?ClientState
     private var input: InputStream
     private var outByteArrayStream: ByteArrayStream
     private var remLen: Int64
     private var packetLen: Int64 = 0
-    private var packet: Array<UInt8> = Array<UInt8>(1024, item: 0)
+    private var packet: Array<UInt8> = Array<UInt8>(1024, repeat: 0)
 
     public init(clientState: ?ClientState, input: InputStream) {
         this.clientState = clientState
@@ -73,7 +73,7 @@ class MqttInputStream <: InputStream {
                 outByteArrayStream.write(first)
                 outByteArrayStream.write(MqttWireMessage.encodeMBI(remLen))
 
-                packet = Array<UInt8>(outByteArrayStream.length + remLen, item: 0)
+                packet = Array<UInt8>(outByteArrayStream.length + remLen, repeat: 0)
                 packetLen = 0
             }
 
@@ -128,7 +128,7 @@ class MqttInputStream <: InputStream {
  */
 class MqttOutputStream <: OutputStream {
     private static let CLASS_NAME: String = "MqttOutputStream"
-    private let log: Logger = LoggerFactory.getLogger(MQTT_CLIENT_MSG_CAT, CLASS_NAME)
+    private let log: IMqttLogger = LoggerFactory.getLogger(MQTT_CLIENT_MSG_CAT, CLASS_NAME)
     private var clientState: ?ClientState
     private var outStream: BufferedOutputStream<OutputStream>
 

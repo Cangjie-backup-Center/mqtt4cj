@@ -386,7 +386,7 @@ public open class CommsTokenStore <: ToString {
     // Maps message-specific data (usually message IDs) to tokens
     private var tokens: ConcurrentHashMap<String, MqttToken>
     private let tokensLock: Monitor = Monitor()
-    private let log: Logger = LoggerFactory.getLogger(MQTT_CLIENT_MSG_CAT, CLASS_NAME)
+    private let log: IMqttLogger = LoggerFactory.getLogger(MQTT_CLIENT_MSG_CAT, CLASS_NAME)
     private let logContext: String
     private var closedResponse: ?MqttException = None
 

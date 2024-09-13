@@ -146,7 +146,7 @@ public interface IMqttAsyncClient <: Resource {
  */
 public class MqttAsyncClient <: IMqttAsyncClient {
     static let CLASS_NAME = "MqttAsyncClient"
-    let log: Logger = LoggerFactory.getLogger(MQTT_CLIENT_MSG_CAT, CLASS_NAME)
+    let log: IMqttLogger = LoggerFactory.getLogger(MQTT_CLIENT_MSG_CAT, CLASS_NAME)
 
     private static let CLIENT_ID_PREFIX = "mqtt4cj"
     private static let QUIESCE_TIMEOUT = Duration.millisecond * 30000 // ms
@@ -697,7 +697,7 @@ public class MqttAsyncClient <: IMqttAsyncClient {
         let methodName: String = "subscribe"
 
         // Only Generate Log string if we are logging at FINE level
-        if (log.isLoggable(Logger.TRACE)) {
+        if (log.isLoggable(IMqttLogger.TRACE)) {
             let subs = StringBuilder()
             for (i in 0..topicFilters.size) {
                 if (i > 0) {
@@ -874,7 +874,7 @@ public class MqttAsyncClient <: IMqttAsyncClient {
         let methodName: String = "unsubscribe"
 
         // Only Generate Log string if we are logging at FINE level
-        if (log.isLoggable(Logger.TRACE)) {
+        if (log.isLoggable(IMqttLogger.TRACE)) {
             var subs: String = ""
             for (i in 0..topicFilters.size) {
                 if (i > 0) {

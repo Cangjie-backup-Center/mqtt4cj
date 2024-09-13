@@ -18,16 +18,15 @@ internal import std.crypto.digest.*
 internal import std.fs.{Directory, File, FileInfo, Path, OpenOption}
 internal import std.format.{Formatter}
 internal import std.io.{ByteArrayStream, InputStream, IOException, IOStream, OutputStream, BufferedOutputStream}
-internal import std.log.*
-internal import std.math.{MathExtension, max, min}
+internal import log.*
+internal import logger.*
 internal import std.objectpool.{ObjectPool}
 internal import std.os.{getEnv}
 internal import std.os.process.*
 internal import std.regex.{Regex}
 internal import std.net.{StreamingSocket, TcpSocket, SocketException, SocketTimeoutException, SocketAddress}
-internal import std.sync.{AtomicInt64, IllegalSynchronizationStateException, Monitor, ReentrantMutex, Timer, Semaphore, 
-    sleep}
-internal import std.time.{Duration, DateTime}
+internal import std.sync.{AtomicInt64, IllegalSynchronizationStateException, Monitor, ReentrantMutex, Timer, Semaphore}
+internal import std.time.{DateTime}
 internal import std.unicode.{UnicodeExtension}
 
 extend<T> Option<T> {
@@ -59,7 +58,7 @@ func toU16Bytes(value: Int64): Array<UInt8> {
 
 @OverflowWrapping
 func byte2Int64(arr: Array<UInt8>): Array<Int64> {
-    var res: Array<Int64> = Array<Int64>(arr.size, item: 0)
+    var res: Array<Int64> = Array<Int64>(arr.size, repeat: 0)
     for (i in 0..arr.size) {
         res[i] = Int64(arr[i])
     }
