@@ -3,9 +3,6 @@
  */
 package mqtt4cj.mqttv3
 
-internal import crypto.crypto.{SecureRandom}
-internal import crypto.digest.*
-internal import encoding.base64.{fromBase64String, toBase64String}
 internal import encoding.hex.{toHexString}
 internal import encoding.url.{URL, UrlSyntaxException}
 internal import net.http.{ClientBuilder, HttpHeaders, WebSocket, WebSocketFrame, WebSocketFrameType}
@@ -14,19 +11,16 @@ internal import std.collection.{ArrayList, HashMap, HashSet, Map, EquatableColle
 internal import std.collection.{concat, collectArray, collectHashMap, filter, forEach, map, skip}
 internal import std.collection.concurrent.{ConcurrentHashMap, NonBlockingQueue}
 internal import std.convert.{Parsable}
-internal import std.crypto.digest.*
 internal import std.fs.{Directory, File, FileInfo, Path, OpenOption}
 internal import std.format.{Formatter}
 internal import std.io.{ByteArrayStream, InputStream, IOException, IOStream, OutputStream, BufferedOutputStream}
 internal import std.log.*
 internal import std.math.{MathExtension, max, min}
-internal import std.objectpool.{ObjectPool}
 internal import std.os.{getEnv}
 internal import std.os.process.*
 internal import std.regex.{Regex}
 internal import std.socket.{StreamingSocket, TcpSocket, SocketException, SocketTimeoutException, SocketAddress}
-internal import std.sync.{AtomicInt64, IllegalSynchronizationStateException, Monitor, ReentrantMutex, Timer, Semaphore, 
-    sleep}
+internal import std.sync.{AtomicInt64, IllegalSynchronizationStateException, Monitor, ReentrantMutex, Timer, sleep}
 internal import std.time.{Duration, DateTime}
 internal import std.unicode.{UnicodeExtension}
 
