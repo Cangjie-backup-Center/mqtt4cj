@@ -83,7 +83,7 @@ let qos0 = 0
 let qos1 = 1
 let qos2 = 2
 let perMem: MqttClientPersistence = MemoryPersistence()
-let perFile: MqttClientPersistence = MqttDefaultFilePersistence()
+let perFile: MqttClientPersistence = MqttDefaultFilePersistence("/data/storage/el2/base/haps/entry/cache")
 
 func mqtt_publish_qos_0_1() {
     for (count in counts) {

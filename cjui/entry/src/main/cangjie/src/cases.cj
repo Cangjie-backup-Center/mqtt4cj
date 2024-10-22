@@ -14,7 +14,7 @@ internal import std.socket.*
 import ohos.file_fileuri.*
 import ohos.file_fs.*
 
-let logPath = FileUri("file://docs/storage/Users/currentUser/Download/mqtt.log").path
+let logPath = FileUri("/data/storage/el2/base/haps/entry/cache/mqtt.log").path
 let fileLogger = FileFs.createStream(logPath, "a+")
 
 public func log(msg: ToString) {

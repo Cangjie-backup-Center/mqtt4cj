@@ -15,8 +15,8 @@ import { hilog } from '@kit.PerformanceAnalysisKit';
 import { fileIo as fs } from '@kit.CoreFileKit';
 import { fileUri } from '@kit.CoreFileKit';
 
-let downloadPath = '/storage/media/100/local/files/Docs/Download/mqtt.log'
-downloadPath = new fileUri.FileUri('file://docs/storage/Users/currentUser/Download/mqtt.log').path
+let downloadPath = '/data/storage/el2/base/haps/entry/cache/mqtt.log'
+downloadPath = new fileUri.FileUri('/data/storage/el2/base/haps/entry/cache/mqtt.log').path
 hilog.info(0, "mqtt_bench_arkts", downloadPath)
 let logfs = fs.createStreamSync(downloadPath, 'a+')
 
@@ -50,12 +50,25 @@ export class BenchTest_Common {
     await client.connect(this.opt)
 
     let listener = new BenchMsgListener(count, client, `${getPersistenceName(per)}_mqtt_subcribe_qos_${qos}_${count} `)
-    client.messageArrived(listener.messageArrived)
 
-    listener.start = systemDateTime.getTime(true)
-    client.subscribe({ topic: "1", qos: qos })
+    let max = count
+    let waiter = new Promise<number>((resolve, reject) => {
+      client.messageArrived((err, data) => {
+        max--
+        if (max < 0) {
+          let end = systemDateTime.getTime(true)
+          resolve(end)
+          client.disconnect().then(() => {
+            client.destroy()
+          })
+        }
+      })
+      listener.start = systemDateTime.getTime(true)
+      client.subscribe({ topic: "1", qos: qos })
+    })
 
-    await listener.wait
+    let end = await waiter
+    log(`${getPersistenceName(per)}_mqtt_subcribe_qos_${qos}_${count} ${(end - listener.start) / count} ns/op`)
   }
 
   async benchPub(count: number, qos: MqttQos, per: MqttPersistenceType) {
@@ -141,7 +154,7 @@ let counts = [1, 10, 100, 1000, 10000]
 let qos0: MqttQos = 0
 let qos1: MqttQos = 1
 let qos2: MqttQos = 2
-let perFile: MqttPersistenceType = 0
+let perFile: MqttPersistenceType = 1 // 0 arkts file error
 let perMem: MqttPersistenceType = 1
 
 export async function mqtt_publish_qos_0_1() {
