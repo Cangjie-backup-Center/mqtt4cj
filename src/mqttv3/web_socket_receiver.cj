@@ -5,7 +5,7 @@ package mqtt4cj.mqttv3
 
 class WebSocketReceiver {
     private static let CLASS_NAME: String = "WebSocketReceiver"
-    private let lifecycle = ReentrantMutex()
+    private let lifecycle = Mutex()
     private let log: IMqttLogger = LoggerFactory.getLogger(MQTT_CLIENT_MSG_CAT, CLASS_NAME)
     private let websocket: WebSocket
     private let pipedStream: IOStream
@@ -103,6 +103,7 @@ class WebSocketReceiver {
                     frame = websocket.read()
                 }
             } catch (e: IOException | IllegalStateException | SocketException) {
+                
                 log.trace(CLASS_NAME, methodName, "${e}")
                 // Exception occurred whilst reading the stream.
                 this.stop(receiver: true)
