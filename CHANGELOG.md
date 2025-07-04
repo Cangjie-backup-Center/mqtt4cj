@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.3
+
+- 适配cangjie1.0.0
+
 ## 1.0.2
 
 - 适配cangjie0.60.5

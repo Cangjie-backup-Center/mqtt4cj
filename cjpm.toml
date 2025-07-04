@@ -20,7 +20,7 @@
       path-option = [ "${CANGJIE_STDX_PATH}/windows_x86_64_llvm/dynamic/stdx" ]
 
 [package]
-  cjc-version = "0.60.5"
+  cjc-version = "1.0.0"
   compile-option = "-O2"
   description = "mqtt4cj"
   link-option = ""
@@ -28,6 +28,6 @@
   output-type = "dynamic"
   src-dir = "src"
   target-dir = ""
-  version = "1.0.2"
+  version = "1.0.3"
   package-configuration = {}
   scripts = {cjcov = "cjpm clean && ciTest clean && ciTest coverage ; cjcov --root=./ -e 'ci_test test' --html-details -o tmp/cjcov --branches", code_line_count = "cloc --read-lang-def=doc/cj_lang_definition.txt --by-file-by-lang src >doc/code_line_count.txt 2>/dev/null"}
