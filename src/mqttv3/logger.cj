@@ -3,6 +3,8 @@
  */
 package mqtt4cj.mqttv3
 
+import std.reflect.*
+
 public interface IMqttLogger {
     static prop OFF: LogLevel {
         get() {
@@ -101,14 +103,22 @@ public interface IMqttLogger {
     func formatMessage(msg: String, inserts: ?Array<ToString>): String
 }
 
-let systemLogger = getGlobalLogger([("", "")])
+var systemLogger = getGlobalLogger([("", "")])
+
+public func setMqttLogger(l: Logger): Unit {
+    systemLogger = l
+}
 
 func getSystemLoggerLevel(): LogLevel {
     systemLogger.level
 }
 
 public class MqttLogger <: IMqttLogger {
-    private var stdLogger = getGlobalLogger([("", "")])
+    private var stdLogger = {
+        =>
+        let l = systemLogger
+        l
+    }()
     private var logMessageCatalog: HashMap<String, String> = HashMap<String, String>()
     private var traceMessageCatalog: HashMap<String, String> = HashMap<String, String>()
     private var catalogID = ""
@@ -579,22 +589,20 @@ public class LoggerFactory {
      *
      * @param messageCatalogName the resource bundle containing the logging messages.
      * @param loggerID  unique name to identify this logger.
-     * @return a suitable Logger.
+     * @return a suitable IMqttLogger.
      */
-    public static func getLogger(messageCatalogName: HashMap<String, String>, loggerID: String): Logger {
-        var logger: Logger = getLogger(messageCatalogName, loggerID, "None")
+    public static func getLogger(messageCatalogName: HashMap<String, String>, loggerID: String): IMqttLogger {
+        var logger: IMqttLogger = getLogger(messageCatalogName, loggerID, "None")
         return logger
     }
 
     private static func getLogger(
         messageCatalog: HashMap<String, String>,
         loggerID: String,
-        resourceName: String,
-        level!: LogLevel = LOG_LEVEL
-    ): Logger {
-        let logger: Logger = MqttLogger()
+        resourceName: String
+    ): IMqttLogger {
+        let logger: IMqttLogger = MqttLogger()
         logger.initialise(messageCatalog, loggerID, resourceName)
-        logger.level = level
         return logger
     }
 }

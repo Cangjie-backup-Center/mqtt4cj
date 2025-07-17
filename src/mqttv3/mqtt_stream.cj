@@ -30,7 +30,7 @@ class CountingInputStream <: InputStream {
  */
 class MqttInputStream <: InputStream {
     private let CLASS_NAME: String = "MqttInputStream"
-    private let log: Logger = LoggerFactory.getLogger(MQTT_CLIENT_MSG_CAT, CLASS_NAME)
+    private let log: IMqttLogger = LoggerFactory.getLogger(MQTT_CLIENT_MSG_CAT, CLASS_NAME)
     private let clientState: ?ClientState
     private var input: InputStream
     private var outByteArrayStream: ByteArrayStream
@@ -128,7 +128,7 @@ class MqttInputStream <: InputStream {
  */
 class MqttOutputStream <: OutputStream {
     private static let CLASS_NAME: String = "MqttOutputStream"
-    private let log: Logger = LoggerFactory.getLogger(MQTT_CLIENT_MSG_CAT, CLASS_NAME)
+    private let log: IMqttLogger = LoggerFactory.getLogger(MQTT_CLIENT_MSG_CAT, CLASS_NAME)
     private var clientState: ?ClientState
     private var outStream: BufferedOutputStream<OutputStream>
 

@@ -14,7 +14,7 @@ internal import std.convert.{Parsable}
 internal import std.fs.{Directory, File, FileInfo, Path, OpenOption}
 internal import std.format.{Formatter}
 internal import std.io.{ByteArrayStream, InputStream, IOException, IOStream, OutputStream, BufferedOutputStream}
-internal import std.log.*
+internal import log.*
 internal import std.math.{MathExtension, max, min}
 internal import std.os.{getEnv}
 internal import std.os.process.*
