@@ -4,45 +4,45 @@
 package mqtt4cj.mqttv3
 
 public interface IMqttLogger {
-    static prop OFF: Int64 {
+    static prop OFF: LogLevel {
         get() {
-            return 1
+            return LogLevel.OFF
         }
     }
 
-    static prop ERROR: Int64 {
+    static prop ERROR: LogLevel {
         get() {
-            return 2
+            return LogLevel.ERROR
         }
     }
 
-    static prop WARN: Int64 {
+    static prop WARN: LogLevel {
         get() {
-            return 3
+            return LogLevel.WARN
         }
     }
 
-    static prop INFO: Int64 {
+    static prop INFO: LogLevel {
         get() {
-            return 4
+            return LogLevel.INFO
         }
     }
 
-    static prop DEBUG: Int64 {
+    static prop DEBUG: LogLevel {
         get() {
-            return 5
+            return LogLevel.DEBUG
         }
     }
 
-    static prop TRACE: Int64 {
+    static prop TRACE: LogLevel {
         get() {
-            return 6
+            return LogLevel.TRACE
         }
     }
 
-    static prop ALL: Int64 {
+    static prop ALL: LogLevel {
         get() {
-            return 7
+            return LogLevel.ALL
         }
     }
 
@@ -54,7 +54,7 @@ public interface IMqttLogger {
 
     func setResourceName(logContext: String): Unit
 
-    func isLoggable(level: Int64): Bool
+    func isLoggable(level: LogLevel): Bool
 
     func off(sourceClass: String, sourceMethod: String, msg: String): Unit
 
@@ -101,13 +101,14 @@ public interface IMqttLogger {
     func formatMessage(msg: String, inserts: ?Array<ToString>): String
 }
 
+let systemLogger = getGlobalLogger([("", "")])
+
+func getSystemLoggerLevel(): LogLevel {
+    systemLogger.level
+}
+
 public class MqttLogger <: IMqttLogger {
-    private var julLogger = {
-        =>
-        let logger = getGlobalLogger([("", "")])
-        // logger.level = LogLevel.INFO
-        logger
-    }()
+    private var stdLogger = getGlobalLogger([("", "")])
     private var logMessageCatalog: HashMap<String, String> = HashMap<String, String>()
     private var traceMessageCatalog: HashMap<String, String> = HashMap<String, String>()
     private var catalogID = ""
@@ -115,23 +116,18 @@ public class MqttLogger <: IMqttLogger {
     private var loggerName = ""
     private var output: ?OutputStream = None
     private var _level: LogLevel = LogLevel.INFO
-    private var _mqttLevel: Int = IMqttLogger.INFO
     public mut prop level: LogLevel {
         get() {
-            return julLogger.level
+            return stdLogger.level
         }
         set(level) {
-            _mqttLevel = mapMqttLevel(level)
             _level = level
-            julLogger.level = level
+            stdLogger.level = level
         }
     }
 
     public func setOutput(output: OutputStream): Unit {
         this.output = output
-        let logger = SimpleLogger(output)
-        logger.level = _level
-        this.julLogger = logger
     }
 
     /**
@@ -167,41 +163,8 @@ public class MqttLogger <: IMqttLogger {
      *            a message logging level.
      * @return true if the given message level is currently being logged.
      */
-    public func isLoggable(level: Int64): Bool {
-        return _mqttLevel >= level
-    }
-
-    public static func mapJULLevel(level: Int64): LogLevel {
-        var julLevel: LogLevel
-        match (level) {
-            case 1 => julLevel = LogLevel.OFF
-            case 2 => julLevel = LogLevel.ERROR
-            case 3 => julLevel = LogLevel.WARN
-            case 4 => julLevel = LogLevel.INFO
-            case 5 => julLevel = LogLevel.DEBUG
-            case 6 => julLevel = LogLevel.TRACE
-            case 7 => julLevel = LogLevel.ALL
-            case _ => throw MqttException(
-                MqttException.REASON_CODE_UNEXPECTED_ERROR,
-                IllegalArgumentException("Invalid logger level")
-            )
-        }
-        return julLevel
-    }
-    public static func mapMqttLevel(level: LogLevel): Int64 {
-        match (level) {
-            case v where v == LogLevel.OFF => 1
-            case v where v == LogLevel.ERROR => 2
-            case v where v == LogLevel.WARN => 3
-            case v where v == LogLevel.INFO => 4
-            case v where v == LogLevel.DEBUG => 5
-            case v where v == LogLevel.TRACE => 6
-            case v where v == LogLevel.ALL => 7
-            case _ => throw MqttException(
-                MqttException.REASON_CODE_UNEXPECTED_ERROR,
-                IllegalArgumentException("Invalid logger level")
-            )
-        }
+    public func isLoggable(logLevel: LogLevel): Bool {
+        return getSystemLoggerLevel() <= logLevel
     }
 
     /*
@@ -489,17 +452,16 @@ public class MqttLogger <: IMqttLogger {
      * @param thrown - ?Exception
      */
     public func log(
-        level: Int64,
+        level: LogLevel,
         sourceClass: String,
         sourceMethod: String,
         msg: String,
         inserts: ?Array<ToString>,
         thrown: ?Exception
     ): Unit {
-        let julLevel: LogLevel = mapJULLevel(level)
         if (isLoggable(level)) {
             logToMqtt(
-                julLevel,
+                level,
                 sourceClass,
                 sourceMethod,
                 this.traceMessageCatalog,
@@ -511,7 +473,7 @@ public class MqttLogger <: IMqttLogger {
     }
 
     private func logToMqtt(
-        julLevel: LogLevel,
+        level: LogLevel,
         sourceClass: String,
         sourceMethod: String,
         messageCatalog: HashMap<String, String>,
@@ -528,13 +490,17 @@ public class MqttLogger <: IMqttLogger {
         //INFO     23-11-23  16:56:56.0036     sourceClass      sourceMethod               1    resourceName : formattedWithArgs
         logRecord = "${sourceClass}  ${sourceMethod}  ${Thread.currentThread.id}  ${resourceName}  ${formattedWithArgs}${exception}"
         try {
-            julLogger.log(julLevel, logRecord)
+            if (let Some(out) <- output) {
+                out.write("${this.level}\t${DateTime.now()}\t${logRecord}".toArray())
+            } else {
+                stdLogger.log(level, logRecord)
+            }
         } catch (_) {
             try {
                 output?.flush()
-                julLogger.log(julLevel, logRecord)
+                stdLogger.log(level, logRecord)
             } catch (_) {
-                julLogger.error(logRecord)
+                stdLogger.error(logRecord)
             }
         }
     }
@@ -600,8 +566,6 @@ public class MqttLogger <: IMqttLogger {
         return formatString
     }
 }
-
-public type MqttLogLevel = Int
 
 public class LoggerFactory {
     // private static let CLASS_NAME: String = "LoggerFactory"
