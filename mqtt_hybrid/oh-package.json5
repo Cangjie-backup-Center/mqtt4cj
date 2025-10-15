@@ -1,0 +1,12 @@
+{
+  "name": "@cangjie-tpc/mqtt_hybrid",
+  "version": "1.0.0",
+  "description": "mqtt",
+  "main": "Index.ets",
+  "author": "cangjie-tpc",
+  "license": "Apache-2.0",
+  "dependencies": {
+    "libmqtt_hybrid.so": "file:src/main/cangjie/types/libmqtt_hybrid",
+    "libark_interop_loader.so": "file:./src/main/cangjie/loader"
+  }
+}
