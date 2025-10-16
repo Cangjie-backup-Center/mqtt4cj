@@ -13,7 +13,7 @@
 
 [profile]
   build = {incremental = true, lto = ""}
-  customized-option = {debug = "-g -Woff all -Won apilevel-check", release = "--fast-math -O2 -s -Woff all -Won apilevel-check"}
+  customized-option = {debug = "-g -Woff all -Won apilevel-check --debug-macro", release = "--fast-math -O2 -s -Woff all -Won apilevel-check"}
   test = {}
 
 [target.aarch64-linux-ohos]
@@ -33,5 +33,6 @@
 
 [dependencies]
   [dependencies.mqtt4cj]
-    git = "https://gitcode.com/Cangjie-TPC/mqtt4cj.git"
-    tag = "v1.0.3"
+    #git = "https://gitcode.com/Cangjie-TPC/mqtt4cj.git"
+    #tag = "v1.0.3"
+    path = "../mqtt4cj"

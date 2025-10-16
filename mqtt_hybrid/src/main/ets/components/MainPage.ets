@@ -1,4 +1,4 @@
-import { testCJ1 } from "libmqtt_hybrid.so";
+import { testCJ1 } from 'libmqtt_hybrid.so';
 
 @Component
 export struct MainPage {

@@ -7,6 +7,7 @@
   "license": "Apache-2.0",
   "dependencies": {
     "libmqtt_hybrid.so": "file:src/main/cangjie/types/libmqtt_hybrid",
+    "libark_interop_api.so": "file:src/main/cangjie/ark_interop_api",
     "libark_interop_loader.so": "file:./src/main/cangjie/loader"
   }
 }
