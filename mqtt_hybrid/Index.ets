@@ -16,4 +16,4 @@ export { testCJ1 } from 'libmqtt_hybrid.so'
 
 export { requireCJLib } from 'libark_interop_loader.so'
 
-export const cjLib: CustomLib = requireCJLib("libcommonmark_hybrid.so") as CustomLib
+export const cjLib: CustomLib = requireCJLib("libmqtt_hybrid.so") as CustomLib

@@ -4,6 +4,8 @@
 package mqtt_hybrid
 
 import ohos.ark_interop_macro.Interop
+import ohos.hilog.Hilog
+import mqtt4cj.mqttv3.getStackTrace
 /**
 @Interop[ArkTS]
 public interface IMqttMessageListener {
@@ -58,7 +60,7 @@ public interface IMqttMessageListener <: JSInteropType<IMqttMessageListener> {
     }
 }
 
-public class IMqttMessageListener_ArkTS_Interop_Identifier <: IMqttMessageListener & JSInteropType<IMqttMessageListener_ArkTS_Interop_Identifier> {
+public class IMqttMessageListener_ArkTS_Interop_Identifier <: IMqttMessageListener & JSInteropType<IMqttMessageListener_ArkTS_Interop_Identifier> & IMqttMessageListener_cj {
     protected let context_: JSContext
     protected let hostObj: JSObject
     init(context: JSContext, obj: JSObject) {
@@ -75,11 +77,21 @@ public class IMqttMessageListener_ArkTS_Interop_Identifier <: IMqttMessageListen
         "interface"
     }
     public func messageArrived(topic: String, message: Option<MqttMessage>): Unit {
-        let fn = this.hostObj["messageArrived"].asFunction(context_)
-        let arg1760518674741104500 = topic.toJSValue(context_)
-        let arg1760518674741119700 = message.toJSValue(context_)
-        let RET = fn.call([arg1760518674741104500, arg1760518674741119700])
-        Unit.fromJSValue(context_, RET)
+        context_.postJSTask {
+            => try {
+                let a = this.hostObj["messageArrived"]
+                let fn = a.asFunction(context_)
+                let arg1760518674741104500 = topic.toJSValue(context_)
+                let arg1760518674741119700 = message.toJSValue(context_)
+                let RET = fn.call([arg1760518674741104500, arg1760518674741119700], thisArg: this.hostObj.toJSValue())
+                Unit.fromJSValue(context_, RET)
+            } catch (e: Exception) {
+                Hilog.error(0, '', getStackTrace(e))
+            }
+        }
+    }
+    public func messageArrived(topic: String, message: MqttMessage_cj): Unit {
+        messageArrived(topic, None /*TODO*/ )
     }
 }
 

@@ -21,14 +21,14 @@ export class BenchTest_Common {
   })()
   payload: Uint8Array = textEncoder.encodeInto("hello")
 
-  benchSub(count: number, qos: number, per: MqttClientPersistence) {
+  async benchSub(count: number, qos: number, per: MqttClientPersistence) {
     let client = new MqttClient(this.mqttserver, "sub", per)
     client.connect(this.opt)
     let listener = new BenchMsgListener(new CountDownLatch(count))
 
     let start = systemDateTime.getTime(true)
     client.subscribe("1", qos, listener)
-    listener.counter.await()
+    await listener.counter.await()
     let end = systemDateTime.getTime(true) - start
 
     client.disconnectForcibly()
@@ -110,6 +110,6 @@ export async function test_subscribe() {
   let per: MqttClientPersistence = undefined
   // ins.getMessage(counts[counts.size -1],qos)
   for (let count of counts) {
-    ins.benchSub(count, qos, per)
+    await ins.benchSub(count, qos, per)
   }
 }
