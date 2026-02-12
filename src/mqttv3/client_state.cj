@@ -1,7 +1,7 @@
 /*
  * @Copyright (c) Huawei Technologies Co., Ltd. 2023-2024. All rights reserved.
  */
-package mqtt4cj.mqttv3
+package cangjie_tpc::mqtt4cj.mqttv3
 
 /**
  * countingInputStream
@@ -796,7 +796,7 @@ class ClientState {
     protected func checkQuiesceLock(): Bool {
         let methodName: String = "checkQuiesceLock"
         var tokC: Int64 = tokenStore.count()
-        if (quiescing && tokC == 0 && pendingFlows.size == 0 && callback.getOrThrow().isQuiesced()) {
+        if (quiescing && tokC == 0 && pendingFlows.size == 0 && callback.getOrThrow().isQuiesced()) { /*cjlint-ignore !G.EXP.03 */
             // @TRACE 626=quiescing={0} actualInFlight={1} pendingFlows={2} inFlightPubRels={3} callbackQuiesce={4} tokens={5}
             log.trace(
                 CLASS_NAME,
@@ -1045,7 +1045,7 @@ class ClientState {
         return outT
     }
 
-    public func disconnected(reason: ?MqttException) {
+    public func disconnected(reason: ?MqttException): Unit {
         let methodName: String = "disconnected"
         // @TRACE 633=disconnected
         log.trace(CLASS_NAME, methodName, "633", [reason])
@@ -1058,9 +1058,12 @@ class ClientState {
             }
             pendingFlows.clear()
             pendingMessages.clear()
-            synchronized(pingOutstandingLock_p) {
+            pingOutstandingLock_p.lock()
+            try {
                 // Reset the pingOutstanding to allow reconnects to assume no previous ping.
                 pingOutstanding = 0
+            } finally {
+                pingOutstandingLock_p.unlock()
             }
         } catch (e: MqttException) {
             // Ignore as we have disconnected at this point
@@ -1117,7 +1120,7 @@ class ClientState {
                     // and if the pending flows is not zero there is outstanding work to complete.
                     // and if call back is not quiseced there it needs to complete. 
                     var tokc: Int64 = tokenStore.count()
-                    if (tokc > 0 || pendingFlows.size > 0 || !callback.getOrThrow().isQuiesced()) {
+                    if (tokc > 0 || pendingFlows.size > 0 || !callback.getOrThrow().isQuiesced()) { /*cjlint-ignore !G.EXP.03 */
                         //Log message: @TRACE 639=wait for outstanding: actualInFlight={0} pendingFlows={1} inFlightPubRels={2} tokens={3}
                         log.trace(
                             CLASS_NAME,

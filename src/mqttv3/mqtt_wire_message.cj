@@ -1,7 +1,7 @@
 /*
  * @Copyright (c) Huawei Technologies Co., Ltd. 2023-2024. All rights reserved.
  */
-package mqtt4cj.mqttv3
+package cangjie_tpc::mqtt4cj.mqttv3
 
 /**
  * countingInputStream
@@ -325,7 +325,7 @@ public abstract class MqttWireMessage <: ToString {
      *             Thrown when an error occurs with either the encoding or writing
      *             the data to the stream
      */
-    public static func encodeUTF8(outStream: ByteBuffer, stringToEncode: String) {
+    public static func encodeUTF8(outStream: ByteBuffer, stringToEncode: String): Unit {
         validateUTF8String(stringToEncode)
         try {
             let encodedString = stringToEncode.toArray()

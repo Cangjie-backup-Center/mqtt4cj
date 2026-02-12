@@ -1,7 +1,7 @@
 /*
  * @Copyright (c) Huawei Technologies Co., Ltd. 2023-2024. All rights reserved.
  */
-package mqtt4cj.mqttv3
+package cangjie_tpc::mqtt4cj.mqttv3
 
 /**
  * The NetworkModuleFactory provides a facility to discover and create {@link NetworkModule}s for URI schemes.

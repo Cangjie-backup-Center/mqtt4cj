@@ -1,7 +1,7 @@
 /*
  * @Copyright (c) Huawei Technologies Co., Ltd. 2023-2024. All rights reserved.
  */
-package mqtt4cj.mqttv3
+package cangjie_tpc::mqtt4cj.mqttv3
 
 /**
  * Handles client communications with the server. Sends and receives MQTT V3 messages.
@@ -211,7 +211,7 @@ public class ClientComms {
      */
     public func sendNoWait(message: MqttWireMessage, token: MqttToken): Unit {
         let methodName: String = "sendNoWait"
-        if (isConnected() || (!isConnected() && message is MqttConnect) || (isDisconnecting() &&
+        if (isConnected() || (!isConnected() && message is MqttConnect) || (isDisconnecting() && /*cjlint-ignore !G.EXP.03 */
             message is MqttDisconnect)) {
             if (_disconnectedMessageBuffer.isSome() && disconnectedMessageBuffer.getMessageCount() != 0) {
                 // @TRACE 507=Client Connected, Offline Buffer available, but not empty. Adding message to buffer. message={0}
@@ -834,7 +834,7 @@ public class ClientComms {
         let methodName: String = "handleRunException"
         // @TRACE 804=exception
         log.trace(CLASS_NAME, methodName, "804", None, ex)
-        let mex: MqttException = (ex as MqttException) ?? MqttException(MqttException.REASON_CODE_CONNECTION_LOST, ex)
+        let mex: MqttException = (ex as MqttException) ?? MqttException(MqttException.REASON_CODE_CONNECTION_LOST, ex) /*cjlint-ignore !G.EXP.03 */
         shutdownConnection(None, mex)
     }
 
@@ -1022,13 +1022,13 @@ class DisconnectBG {
         try {
             clientComms.internalSend(disconnect, token)
             // do not wait if the sender process is not running
-            if (clientComms._sender.isSome() && clientComms.sender.isRunning()) {
+            if (clientComms._sender.isSome() && clientComms.sender.isRunning()) { /*cjlint-ignore !G.EXP.03 */
                 token.internalTok.waitUntilSent()
             }
         } catch (ex: MqttException) {
         } finally {
             token.internalTok.markComplete(None, None)
-            if (clientComms._sender.isNone() || !clientComms.sender.isRunning()) {
+            if (clientComms._sender.isNone() || !clientComms.sender.isRunning()) { /*cjlint-ignore !G.EXP.03 */
                 // if the sender process is not running 
                 token.internalTok.notifyComplete()
             }

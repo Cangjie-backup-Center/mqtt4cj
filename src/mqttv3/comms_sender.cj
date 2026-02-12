@@ -1,7 +1,7 @@
 /*
  * @Copyright (c) Huawei Technologies Co., Ltd. 2023-2024. All rights reserved.
  */
-package mqtt4cj.mqttv3
+package cangjie_tpc::mqtt4cj.mqttv3
 
 class CommsSender {
     private static let CLASS_NAME: String = "CommsSender"
@@ -90,7 +90,7 @@ class CommsSender {
         }
         // This and the clause above will prevent a thread from waiting for itself.
         if (isRunning) {
-            if (senderFuture.isSome() && senderFuture().thread != Thread.currentThread) {
+            if (senderFuture.isSome() && senderFuture().thread != Thread.currentThread) { /*cjlint-ignore !G.EXP.03 */
                 try {
                     senderFuture?.cancel()
                     senderFuture?.get(SHUTDOWN_TIMEOUT)

@@ -1,7 +1,7 @@
 /*
  * @Copyright (c) Huawei Technologies Co., Ltd. 2023-2024. All rights reserved.
  */
-package mqtt4cj.mqttv3
+package cangjie_tpc::mqtt4cj.mqttv3
 
 /**
  * Bridge between Receiver and the external API.
@@ -306,7 +306,7 @@ class CommsCallback {
             // wait until some more queue space becomes available. 
             // This helps the client protect itself from getting flooded by messages from the server.
             synchronized(spaceAvailable) {
-                while (isRunning() && !isQuiescing() && messageQueue.size >= INBOUND_QUEUE_SIZE) {
+                while (isRunning() && !isQuiescing() && messageQueue.size >= INBOUND_QUEUE_SIZE) { /*cjlint-ignore !G.EXP.03 */
                     try {
                         // @TRACE 709=wait for spaceAvailable
                         log.trace(CLASS_NAME, methodName, "709")

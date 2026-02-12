@@ -533,7 +533,7 @@ public class MqttLogger <: Logger {
 ##### 1.1.2 示例
 
 ```cangjie
-import mqtt4cj.mqttv3.*
+import cangjie_tpc::mqtt4cj.mqttv3.*
 import std.log.*
 import std.unittest.*
 import std.unittest.testmacro.*

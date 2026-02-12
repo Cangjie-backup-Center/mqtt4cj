@@ -1,7 +1,7 @@
 /*
  * @Copyright (c) Huawei Technologies Co., Ltd. 2023-2024. All rights reserved.
  */
-package mqtt4cj.mqttv3
+package cangjie_tpc::mqtt4cj.mqttv3
 
 /**
    Represents an object used to pass data to be persisted across the MqttClientPersistence interface.
@@ -123,11 +123,11 @@ public class MqttPersistentData <: MqttPersistable {
         return header
     }
 
-    public func getHeaderLength() {
+    public func getHeaderLength(): Int {
         return hLength
     }
 
-    public func getHeaderOffset() {
+    public func getHeaderOffset(): Int {
         return hOffset
     }
 
@@ -135,11 +135,11 @@ public class MqttPersistentData <: MqttPersistable {
         return payload
     }
 
-    public func getPayloadLength() {
+    public func getPayloadLength(): Int {
         return pLength
     }
 
-    public func getPayloadOffset() {
+    public func getPayloadOffset(): Int {
         return pOffset
     }
 }

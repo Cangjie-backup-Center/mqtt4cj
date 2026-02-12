@@ -1,7 +1,7 @@
 /*
  * @Copyright (c) Huawei Technologies Co., Ltd. 2023-2024. All rights reserved.
  */
-package mqtt4cj.mqttv3
+package cangjie_tpc::mqtt4cj.mqttv3
 
 public interface IMqttLogger {
     static prop OFF: LogLevel {
@@ -329,7 +329,7 @@ public class MqttLogger <: IMqttLogger {
      * @param sourceMethod - String
      * @param msg - String
      */
-    public func debug(sourceClass: String, sourceMethod: String, msg: String) {
+    public func debug(sourceClass: String, sourceMethod: String, msg: String): Unit {
         log(DEBUG, sourceClass, sourceMethod, msg, None, None)
     }
 
@@ -368,7 +368,7 @@ public class MqttLogger <: IMqttLogger {
      * @param sourceMethod - String
      * @param msg - String
      */
-    public func trace(sourceClass: String, sourceMethod: String, msg: String) {
+    public func trace(sourceClass: String, sourceMethod: String, msg: String): Unit {
         log(TRACE, sourceClass, sourceMethod, msg, None, None)
     }
 
@@ -407,7 +407,7 @@ public class MqttLogger <: IMqttLogger {
      * @param sourceMethod - String
      * @param msg - String
      */
-    public func all(sourceClass: String, sourceMethod: String, msg: String) {
+    public func all(sourceClass: String, sourceMethod: String, msg: String): Unit {
         log(ALL, sourceClass, sourceMethod, msg, None, None)
     }
 

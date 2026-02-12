@@ -1,7 +1,7 @@
 /*
  * @Copyright (c) Huawei Technologies Co., Ltd. 2023-2024. All rights reserved.
  */
-package mqtt4cj.mqttv3
+package cangjie_tpc::mqtt4cj.mqttv3
 
 internal import stdx.crypto.crypto.{SecureRandom}
 internal import stdx.crypto.digest.*
@@ -9,7 +9,9 @@ internal import stdx.encoding.base64.{fromBase64String, toBase64String}
 internal import stdx.encoding.hex.{toHexString}
 internal import stdx.encoding.url.{URL, UrlSyntaxException}
 internal import stdx.net.http.{ClientBuilder, HttpHeaders, WebSocket, WebSocketFrame, WebSocketFrameType}
-internal import stdx.net.tls.{CertificateVerifyMode, TlsClientConfig, TlsSocket}
+internal import stdx.net.tls.{TlsClientConfig, TlsSocket}
+internal import stdx.net.tls.common.*
+internal import stdx.crypto.kit.*
 internal import std.collection.{ArrayList, HashMap, HashSet, Map, EquatableCollection, HashMapIterator}
 internal import std.collection.{concat, collectArray, collectHashMap, filter, forEach, map, skip}
 internal import std.collection.concurrent.{ConcurrentHashMap, ConcurrentLinkedQueue}

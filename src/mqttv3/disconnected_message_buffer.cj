@@ -1,7 +1,7 @@
 /*
  * @Copyright (c) Huawei Technologies Co., Ltd. 2023-2024. All rights reserved.
  */
-package mqtt4cj.mqttv3
+package cangjie_tpc::mqtt4cj.mqttv3
 
 public class DisconnectedMessageBuffer {
     private static let CLASS_NAME: String = "DisconnectedMessageBuffer"
@@ -153,10 +153,10 @@ public class DisconnectedBufferOptions {
     /**
      * The default size of the disconnected buffer
      */
-    public static let DISCONNECTED_BUFFER_SIZE_DEFAULT = 5000
-    public static let DISCONNECTED_BUFFER_ENABLED_DEFAULT = false
-    public static let PERSIST_DISCONNECTED_BUFFER_DEFAULT = false
-    public static let DELETE_OLDEST_MESSAGES_DEFAULT = false
+    public static let DISCONNECTED_BUFFER_SIZE_DEFAULT: Int = 5000
+    public static let DISCONNECTED_BUFFER_ENABLED_DEFAULT: Bool = false
+    public static let PERSIST_DISCONNECTED_BUFFER_DEFAULT: Bool = false
+    public static let DELETE_OLDEST_MESSAGES_DEFAULT: Bool = false
 
     private var bufferSize = DISCONNECTED_BUFFER_SIZE_DEFAULT
     private var bufferEnabled = DISCONNECTED_BUFFER_ENABLED_DEFAULT

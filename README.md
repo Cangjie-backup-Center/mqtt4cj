@@ -3,9 +3,9 @@
 </div>
 
 <p align="center">
-<img alt="" src="https://img.shields.io/badge/release-v1.0.3-brightgreen" style="display: inline-block;" />
+<img alt="" src="https://img.shields.io/badge/release-v1.1.0-brightgreen" style="display: inline-block;" />
 <img alt="" src="https://img.shields.io/badge/build-pass-brightgreen" style="display: inline-block;" />
-<img alt="" src="https://img.shields.io/badge/cjc-v1.0.0-brightgreen" style="display: inline-block;" />
+<img alt="" src="https://img.shields.io/badge/cjc-v1.1.0-brightgreen" style="display: inline-block;" />
 <img alt="" src="https://img.shields.io/badge/cjcov-90.2%25-brightgreen" style="display: inline-block;" />
 <img alt="" src="https://img.shields.io/badge/project-open-brightgreen" style="display: inline-block;" />
 </p>
@@ -39,7 +39,7 @@ MQTT（Message Queuing Telemetry Transport，消息队列遥测传输协议）�
 
 ### 接口说明
 
-主要是核心类和成员函数说明，详情见 [API](./doc/feature_api.md)
+主要是核心类和成员函数说明，详情见 [API](https://gitcode.com/Cangjie-TPC/mqtt4cj/blob/develop/doc/feature_api.md)
 
 ## <img alt="" src="./doc/assets/readme-icon-compile.png" style="display: inline-block;" width=3%/> 使用说明
 
@@ -56,7 +56,7 @@ MQTT（Message Queuing Telemetry Transport，消息队列遥测传输协议）�
 
 ### 示例
 
-mqtt提供了 `同步/异步` [客户端](./doc/feature_api.md#8-客户端对象)  
+mqtt提供了 `同步/异步` [客户端](https://gitcode.com/Cangjie-TPC/mqtt4cj/blob/develop/doc/feature_api.md#8-客户端对象)  
 `同步`客户端内部调用了`异步`客户端  
 
 客户端提供了 `连接/发布/订阅/监听` API  
